@@ -41,6 +41,60 @@ if (!$is_admin && $rombel_sel > 0 && !is_wali_kelas($conn, $rombel_sel)) {
     exit;
 }
 
+// ─── Hapus Semua Nilai ───
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['hapus_semua'] ?? '') === '1') {
+    check_csrf();
+    $rombel_post = intval($_POST['rombel_id'] ?? 0);
+    if ($rombel_post <= 0) {
+        set_flash('danger', 'Kelas tidak valid.');
+        redirect(base_url('/pages/nilai/input.php'));
+        exit;
+    }
+    if (!$is_admin && !is_wali_kelas($conn, $rombel_post)) {
+        set_flash('danger', 'Akses ditolak — Anda bukan wali kelas rombel ini.');
+        redirect(base_url('/pages/nilai/input.php'));
+        exit;
+    }
+
+    $conn->begin_transaction();
+    try {
+        $del_nilai = $conn->prepare("DELETE FROM nilai WHERE rombel_id=? AND tahun_ajaran_id=?");
+        $del_nilai->bind_param("ii", $rombel_post, $ta_id);
+        $del_nilai->execute();
+        $del_nilai->close();
+
+        $del_rapor = $conn->prepare("DELETE FROM rapor WHERE rombel_id=? AND tahun_ajaran_id=?");
+        $del_rapor->bind_param("ii", $rombel_post, $ta_id);
+        $del_rapor->execute();
+        $del_rapor->close();
+
+        $del_cp = $conn->prepare("DELETE FROM capaian_pembelajaran WHERE rombel_id=? AND tahun_ajaran_id=?");
+        $del_cp->bind_param("ii", $rombel_post, $ta_id);
+        $del_cp->execute();
+        $del_cp->close();
+
+        if (function_exists('absensi_ta_range')) {
+            $abs_range = absensi_ta_range($conn, $ta_id);
+            if ($abs_range) {
+                $del_abs = $conn->prepare("DELETE FROM absensi_siswa WHERE rombel_id=? AND tanggal BETWEEN ? AND ?");
+                if ($del_abs) {
+                    $del_abs->bind_param("iss", $rombel_post, $abs_range[0], $abs_range[1]);
+                    $del_abs->execute();
+                    $del_abs->close();
+                }
+            }
+        }
+        $conn->commit();
+        set_flash('success', "Semua nilai, rapor, capaian pembelajaran, & ketidakhadiran untuk kelas ini berhasil dihapus.");
+    } catch (Throwable $e) {
+        $conn->rollback();
+        error_log("hapus_semua_nilai: " . $e->getMessage());
+        set_flash('danger', 'Gagal menghapus data. Silakan coba lagi.');
+    }
+    redirect(base_url("/pages/nilai/input.php?kelas=$rombel_post&group=$group_filter"));
+    exit;
+}
+
 // ─── Simpan Semua Data ───
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
@@ -1305,8 +1359,25 @@ body::before {
             <a href="<?= base_url('/pages/rapor/cetak_massal.php?kelas=' . $rombel_id) ?>" class="btn btn-success btn-sm ms-auto fw-bold px-3" style="border-radius:12px;" target="_blank">
                 <i class="bi bi-printer-fill me-1"></i> Cetak Rapor Kelas (<?= e($kelas_nama) ?>)
             </a>
+            <?php if ($is_admin || is_wali_kelas($conn, intval($rombel_id))): ?>
+            <button type="button" class="btn btn-sm fw-bold px-3"
+                    style="border-radius:12px; background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; border:none;"
+                    title="Hapus semua nilai, rapor, capaian, & ketidakhadiran kelas ini (tahun ajaran aktif)"
+                    data-confirm="Yakin HAPUS SEMUA nilai, rapor, capaian pembelajaran, & ketidakhadiran untuk kelas <?= e(addslashes($kelas_nama)) ?> tahun ajaran aktif? Tindakan ini tidak bisa dibatalkan."
+                    data-fn="confirmHapusSemua">
+                <i class="bi bi-trash3-fill me-1"></i> Hapus Semua Nilai
+            </button>
+            <?php endif; ?>
         <?php endif; ?>
     </form>
+
+    <?php if ($rombel_id && ($is_admin || is_wali_kelas($conn, intval($rombel_id)))): ?>
+    <form method="POST" id="formHapusSemua" style="display:none;">
+        <?= csrf_field() ?>
+        <input type="hidden" name="hapus_semua" value="1">
+        <input type="hidden" name="rombel_id" value="<?= intval($rombel_id) ?>">
+    </form>
+    <?php endif; ?>
 </div>
 
 <?php if ($rombel_id && count($siswa_list) > 0): ?>
@@ -1798,6 +1869,13 @@ const TA_ID = <?= intval($ta_id) ?>;
 const API_SIMPAN = '<?= base_url("/api/simpan_nilai.php") ?>';
 const CP_FASE = '<?= e($fase ?? "E") ?>';
 const CP_KELAS = '<?= intval($siswa_list[0]["tingkat"] ?? 8) ?>';
+
+// Konfirmasi hapus semua nilai — submit form tersembunyi formHapusSemua
+function confirmHapusSemua() {
+    var f = document.getElementById('formHapusSemua');
+    if (f) f.submit();
+    else alert('Form hapus tidak ditemukan. Muat ulang halaman.');
+}
 
 let currentTab = 'siswa';
 let currentGroup = '<?= e($group_filter) ?>';
