@@ -1,0 +1,1 @@
+{"name":"erapor/siswa","description":"e-Rapor SMPIT Salsabila","require":{"phpoffice/phpspreadsheet":"^1.29"},"config":{"allow-plugins":{"phpoffice/phpspreadsheet":true}}}

@@ -1,0 +1,13 @@
+# Restrict access to test/debug/cleanup/maintenance files
+# Pattern: prefix + optional suffix + .php
+# NOTE: perangkat_pembelajaran.php TIDAK diblokir — endpoint legitimate
+# yang redirect ke api/ai.php (auth dijaga PHP: require_guru_or_admin).
+<FilesMatch "^(test_|debug_|cleanup|fix_|setup_|force_|migrate_|check_|add_menu|hapus_menu|read_psts|gemini).*\.php$">
+    Require all denied
+</FilesMatch>
+
+# File tanpa prefix di atas yang tetap tidak boleh terservis
+# (test.php / maintenance.php tanpa underscore; list_groq_models = util CLI)
+<FilesMatch "^(test\.php|maintenance\.php|list_groq_models\.php)$">
+    Require all denied
+</FilesMatch>

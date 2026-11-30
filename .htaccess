@@ -1,0 +1,74 @@
+# Disable directory listing
+Options -Indexes
+
+# Blokir SEMUA path berawalan titik (.git, .claude, .continue, .gitignore, dll)
+# — defense-in-depth: jangan andalkan .htaccess per-direktori saja
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\. - [F]
+</IfModule>
+
+# Protect sensitive files
+<FilesMatch "\.(sql|log|ini|bak|conf|dist|sh|env|pem|key|bat|reg|exe|md)$">
+    Require all denied
+</FilesMatch>
+
+# Protect .env files at any depth
+<FilesMatch "\.env">
+    Require all denied
+</FilesMatch>
+
+# Protect user.ini
+<FilesMatch "^\.user\.ini$">
+    Require all denied
+</FilesMatch>
+
+# Protect composer files
+<FilesMatch "^(composer\.json|composer\.lock)$">
+    Require all denied
+</FilesMatch>
+
+# Block one-off debug/maintenance scripts (root level + any depth basename)
+<FilesMatch "^(check_|fix_|add_urutan|debug_|cleanup|force_|migrate_|setup_|test_|read_psts|hapus_menu|add_menu|cek_).*\.php$">
+    Require all denied
+</FilesMatch>
+
+# Block retired debug stubs even if pattern changes
+<FilesMatch "^(_check_rapor_data|check_surat_schema|fix_jabatan|add_urutan|cek_base_url|cek_status_db|cek_jadwal_imla)\.php$">
+    Require all denied
+</FilesMatch>
+
+# Block koneksi.php direct access (include-only)
+<FilesMatch "^koneksi\.php$">
+    Require all denied
+</FilesMatch>
+
+# Block sensitive document types at root (originals in _private/)
+<FilesMatch "\.(xlsx|xls|docx|doc)$">
+    Require all denied
+</FilesMatch>
+
+# Block debug dumps
+<FilesMatch "^(_router_debug|logo_b64)\.txt$">
+    Require all denied
+</FilesMatch>
+
+# Block unused root media (logo aktif: LOGO.png, SD2.png — tetap diizinkan)
+<FilesMatch "^(WhatsApp|SALSABILA_page|F4-New Kop|logo_b64|rekapitulasni|360_F_)">
+    Require all denied
+</FilesMatch>
+
+# Security headers
+# CSP di-set dari PHP (includes/helpers.php apply_csp_headers) dengan nonce per-request.
+# Jangan set CSP statis di sini — intersection dengan policy tanpa nonce akan memblokir script ber-nonce.
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
+    Header set X-Permitted-Cross-Domain-Policies "none"
+</IfModule>
+
+# Disable server signature
+ServerSignature Off

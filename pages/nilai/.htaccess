@@ -1,0 +1,5 @@
+# migrate_capaian.php adalah halaman admin web yang sah (POST + CSRF + require_admin).
+# Pola blokir "migrate_" di root .htaccess terlalu luas — kecualikan file ini di sini.
+<Files "migrate_capaian.php">
+    Require all granted
+</Files>

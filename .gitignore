@@ -1,0 +1,27 @@
+# Sensitive files - never commit
+config/app_key.php
+.claude/
+*.sql
+*.bak
+*.log
+cacert.pem
+
+# Private / sensitive directories (PII, backups, probes)
+_private/
+tools/_backup_migrate.php
+tools/diag_capaian_schema.php
+tools/q.sql
+
+# Runtime secrets
+tmp/
+.env
+
+# Uploads
+uploads/
+
+# Cloudflare tunnel
+cloudflared.exe
+tools/tunnel_url.txt
+
+# Editor / IDE local configs
+.continue/

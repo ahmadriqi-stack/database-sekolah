@@ -1,0 +1,2 @@
+# database/ — CLI/admin scripts only. Jangan diekspos via web.
+Require all denied

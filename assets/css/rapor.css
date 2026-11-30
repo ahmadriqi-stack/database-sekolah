@@ -1,0 +1,412 @@
+/* ═══════════════════════════════════════════════════════
+   RAPOR PAGE - Enhanced Styles
+   e-Rapor SMPIT SALSABILA
+   ═══════════════════════════════════════════════════════ */
+
+/* === Hero Banner === */
+.rapor-hero {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 50%, #3b82f6 100%);
+    border-radius: 20px; padding: 1.8rem 2rem; color: #fff;
+    position: relative; overflow: hidden; margin-bottom: 1.5rem;
+    box-shadow: 0 10px 40px rgba(37,99,235,0.35);
+    animation: fadeInUp 0.6s ease forwards;
+}
+.rapor-hero::before {
+    content: ''; position: absolute; top: -80px; right: -50px;
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+    border-radius: 50%; animation: pulse 4s ease-in-out infinite;
+}
+.rapor-hero::after {
+    content: ''; position: absolute; bottom: -60px; left: -30px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+    border-radius: 50%; animation: pulse 5s ease-in-out infinite 1s;
+}
+.rapor-hero h4 {
+    font-size: 1.35rem; font-weight: 800; margin-bottom: 0.25rem;
+    position: relative; z-index: 1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.rapor-hero p {
+    font-size: 0.85rem; opacity: 0.9; margin-bottom: 0;
+    position: relative; z-index: 1;
+    letter-spacing: 0.3px;
+}
+.rapor-hero .hero-badge {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,0.18);
+    padding: 0.4em 0.9em; border-radius: 10px;
+    font-size: 0.78rem; font-weight: 600;
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.25);
+    transition: all 0.3s ease;
+}
+.rapor-hero .hero-badge:hover {
+    background: rgba(255,255,255,0.28);
+    transform: translateY(-2px);
+}
+.rapor-hero .hero-actions { position: relative; z-index: 1; }
+.rapor-hero .hero-actions .btn {
+    border-radius: 12px; font-size: 0.78rem; font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    letter-spacing: 0.3px;
+}
+.rapor-hero .hero-actions .btn:hover {
+    background: #fff; color: #2563eb; border-color: #fff;
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* === Workflow Steps === */
+.workflow-steps {
+    display: flex; gap: 0; margin-bottom: 1.5rem;
+    animation: fadeInUp 0.5s ease 0.2s forwards; opacity: 0;
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+.workflow-step {
+    flex: 1; text-align: center; padding: 1rem 0.6rem;
+    background: #fff; border: 1px solid #e2e8f0;
+    position: relative; cursor: default;
+    transition: all 0.4s ease;
+}
+.workflow-step:first-child { border-radius: 16px 0 0 16px; }
+.workflow-step:last-child { border-radius: 0 16px 16px 0; }
+.workflow-step:not(:last-child)::after {
+    content: '›'; position: absolute; right: -8px; top: 50%;
+    transform: translateY(-50%); z-index: 2;
+    background: #fff; width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; color: #94a3b8; border: 1px solid #e2e8f0;
+    font-weight: 700;
+}
+.workflow-step .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 800; margin-bottom: 0.35rem;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.workflow-step .step-label {
+    font-size: 0.7rem; font-weight: 700; color: #64748b;
+    letter-spacing: 0.3px;
+}
+.workflow-step.done {
+    background: linear-gradient(180deg, #f0fdf4, #dcfce7);
+    border-color: #86efac;
+}
+.workflow-step.done .step-num { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+.workflow-step.active {
+    background: linear-gradient(180deg, #eff6ff, #dbeafe);
+    border-color: #93c5fd;
+}
+.workflow-step.active .step-num {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
+    animation: pulseNum 2s ease-in-out infinite;
+}
+.workflow-step.pending {
+    background: #f8fafc; border-color: #f1f5f9;
+}
+.workflow-step.pending .step-num { background: #e2e8f0; color: #94a3b8; }
+
+@keyframes pulseNum {
+    0%, 100% { transform: scale(1); box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+    50% { transform: scale(1.1); box-shadow: 0 4px 16px rgba(37,99,235,0.5); }
+}
+
+/* === Stat Cards === */
+.stat-card {
+    background: #fff; border-radius: 16px; padding: 1.2rem;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04); border: 1px solid #f1f5f9;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative; overflow: hidden;
+    animation: fadeInUp 0.4s ease forwards; opacity: 0;
+}
+.stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%; border-radius: 4px 0 0 4px;
+    transition: height 0.3s ease;
+}
+.stat-card:nth-child(1) { animation-delay: 0.1s; }
+.stat-card:nth-child(1)::before { background: #2563eb; }
+.stat-card:nth-child(2) { animation-delay: 0.2s; }
+.stat-card:nth-child(2)::before { background: #16a34a; }
+.stat-card:nth-child(3) { animation-delay: 0.3s; }
+.stat-card:nth-child(3)::before { background: #d97706; }
+.stat-card:nth-child(4) { animation-delay: 0.35s; }
+.stat-card:nth-child(4)::before { background: #db2777; }
+.stat-card:nth-child(5) { animation-delay: 0.4s; }
+.stat-card:nth-child(5)::before { background: #0284c7; }
+.stat-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+}
+.stat-card .stat-icon {
+    width: 48px; height: 48px; border-radius: 14px; display: flex;
+    align-items: center; justify-content: center; font-size: 1.3rem;
+    transition: all 0.3s ease;
+}
+.stat-card:hover .stat-icon { transform: scale(1.1) rotate(-5deg); }
+.stat-card .stat-value {
+    font-size: 1.6rem; font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, #1e293b, #334155);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.stat-card .stat-label {
+    font-size: 0.72rem; color: #94a3b8; font-weight: 600; margin-top: 0.25rem;
+    letter-spacing: 0.5px; text-transform: uppercase;
+}
+
+/* === Filter/Search === */
+.page-search {
+    border: none; border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    margin-bottom: 1rem;
+    animation: fadeInUp 0.5s ease 0.4s forwards; opacity: 0;
+    border: 1px solid #f1f5f9;
+}
+.page-search .form-select, .page-search .form-control {
+    border-radius: 10px; border: 1.5px solid #e2e8f0;
+    font-size: 0.8rem; padding: 0.5rem 0.7rem;
+    transition: all 0.3s ease;
+    background-color: #f8fafc;
+}
+.page-search .form-select:focus, .page-search .form-control:focus {
+    border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    background-color: #fff;
+}
+.page-search .btn-primary {
+    border-radius: 10px; padding: 0.5rem 1.2rem;
+    font-weight: 600; letter-spacing: 0.3px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border: none; box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+    transition: all 0.3s ease;
+}
+.page-search .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(37,99,235,0.4);
+}
+
+/* === Table Card === */
+.page-table-card {
+    border: none; border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    animation: fadeInUp 0.5s ease 0.5s forwards; opacity: 0;
+    border: 1px solid #f1f5f9;
+}
+.page-table-card .card-header {
+    background: linear-gradient(180deg, #f8fafc, #f1f5f9) !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+}
+.page-table-card .table { font-size: 0.8rem; margin-bottom: 0; }
+.page-table-card .table thead th {
+    font-size: 0.72rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: #475569; background: transparent;
+    padding: 0.8rem 0.9rem; border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+.page-table-card .table tbody td {
+    padding: 0.7rem 0.9rem; vertical-align: middle;
+}
+.page-table-card .table tbody tr {
+    transition: all 0.3s ease; border-bottom: 1px solid #f1f5f9;
+}
+.page-table-card .table tbody tr:hover {
+    background: linear-gradient(90deg, #eff6ff, #dbeafe);
+}
+.page-table-card tbody tr {
+    opacity: 0; animation: fadeInLeft 0.4s ease forwards;
+}
+
+@keyframes fadeInLeft {
+    from { opacity: 0; transform: translateX(-15px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* === Action Buttons === */
+.rapor-actions .btn {
+    width: 32px; height: 32px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 10px; font-size: 0.8rem;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border: 1.5px solid;
+    position: relative; overflow: hidden;
+}
+.rapor-actions .btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: currentColor; opacity: 0;
+    transition: opacity 0.3s ease;
+    border-radius: inherit;
+}
+.rapor-actions .btn:hover::before { opacity: 0.1; }
+.rapor-actions .btn:hover {
+    transform: translateY(-4px) scale(1.15);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+}
+.rapor-actions .btn-outline-warning { color: #d97706; border-color: #fbbf24; }
+.rapor-actions .btn-outline-warning:hover { background: #d97706; color: #fff; border-color: #d97706; }
+.rapor-actions .btn-outline-primary { color: #2563eb; border-color: #93c5fd; }
+.rapor-actions .btn-outline-primary:hover { background: #2563eb; color: #fff; border-color: #2563eb; }
+.rapor-actions .btn-outline-info { color: #0891b2; border-color: #67e8f9; }
+.rapor-actions .btn-outline-info:hover { background: #0891b2; color: #fff; border-color: #0891b2; }
+.rapor-actions .btn-outline-success { color: #16a34a; border-color: #86efac; }
+.rapor-actions .btn-outline-success:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+/* === Badge === */
+.badge-kelas {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #1e40af; font-size: 0.74rem; font-weight: 700;
+    padding: 0.35em 0.7em; border-radius: 8px;
+    letter-spacing: 0.3px;
+    box-shadow: 0 2px 6px rgba(37,99,235,0.15);
+}
+.badge-status {
+    font-size: 0.7rem; font-weight: 700; padding: 0.3em 0.6em; border-radius: 8px;
+    letter-spacing: 0.3px;
+}
+.badge-fase {
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    color: #475569; font-size: 0.72rem; font-weight: 700;
+    padding: 0.3em 0.6em; border-radius: 8px;
+}
+
+/* === Quick Action Cards === */
+.quick-action {
+    background: #fff; border-radius: 16px; padding: 1.2rem;
+    border: 1px solid #f1f5f9; text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: block; color: inherit;
+    animation: fadeInUp 0.4s ease forwards; opacity: 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    position: relative; overflow: hidden;
+}
+.quick-action::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 3px; background: transparent;
+    transition: all 0.3s ease;
+}
+.quick-action:hover {
+    transform: translateY(-6px); box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+    color: inherit; text-decoration: none;
+}
+.quick-action:hover::after { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+.quick-action .qa-icon {
+    width: 46px; height: 46px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 0.6rem;
+    transition: all 0.3s ease;
+}
+.quick-action:hover .qa-icon { transform: scale(1.1) rotate(-5deg); }
+.quick-action .qa-title {
+    font-size: 0.85rem; font-weight: 700; margin-bottom: 0.2rem;
+    letter-spacing: 0.3px;
+}
+.quick-action .qa-desc {
+    font-size: 0.7rem; color: #94a3b8; line-height: 1.4;
+}
+
+/* === Student Row Enhancements === */
+.student-name {
+    font-weight: 700; color: #1e293b;
+    transition: color 0.2s ease;
+}
+.table tbody tr:hover .student-name { color: #2563eb; }
+
+.student-nis {
+    font-size: 0.72rem; color: #64748b;
+    font-family: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+}
+
+/* === Empty State === */
+.empty-state {
+    padding: 3rem 1rem; text-align: center; color: #94a3b8;
+}
+.empty-state i {
+    font-size: 3rem; display: block; margin-bottom: 1rem;
+    opacity: 0.5;
+    animation: emptyBounce 2s ease-in-out infinite;
+}
+.empty-state p { font-size: 0.9rem; font-weight: 500; }
+
+@keyframes emptyBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* === Progress Indicator === */
+.progress-thin { height: 6px; border-radius: 3px; background: #e2e8f0; overflow: hidden; }
+.progress-thin .progress-bar {
+    border-radius: 3px; transition: width 0.6s ease;
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+}
+
+/* === Animations === */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+/* === Responsive Enhancements === */
+@media (max-width: 768px) {
+    .rapor-hero { padding: 1.2rem 1rem; border-radius: 16px; }
+    .rapor-hero h4 { font-size: 1.1rem; }
+    .rapor-hero .hero-badge { font-size: 0.7rem; padding: 0.3em 0.6em; }
+    .rapor-hero .hero-actions .btn { font-size: 0.7rem; padding: 0.4rem 0.8rem; }
+
+    .workflow-steps { border-radius: 12px; margin-bottom: 1rem; }
+    .workflow-step { padding: 0.6rem 0.3rem; }
+    .workflow-step .step-num { width: 26px; height: 26px; font-size: 0.65rem; }
+    .workflow-step .step-label { font-size: 0.6rem; }
+    .workflow-step:first-child { border-radius: 12px 0 0 12px; }
+    .workflow-step:last-child { border-radius: 0 12px 12px 0; }
+
+    .stat-card { padding: 0.9rem; border-radius: 12px; }
+    .stat-card .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; border-radius: 10px; }
+    .stat-card .stat-value { font-size: 1.3rem; }
+    .stat-card .stat-label { font-size: 0.65rem; }
+
+    .quick-action { padding: 0.9rem; border-radius: 12px; }
+    .quick-action .qa-icon { width: 38px; height: 38px; font-size: 1.1rem; border-radius: 10px; }
+    .quick-action .qa-title { font-size: 0.78rem; }
+    .quick-action .qa-desc { font-size: 0.65rem; }
+
+    .page-search { border-radius: 12px; }
+    .page-search .form-select, .page-search .form-control { border-radius: 8px; font-size: 0.75rem; }
+
+    .page-table-card { border-radius: 12px; }
+    .page-table-card .table { font-size: 0.72rem; }
+    .page-table-card .table thead th { font-size: 0.65rem; padding: 0.6rem 0.6rem; }
+    .page-table-card .table tbody td { padding: 0.5rem 0.6rem; }
+}
+
+@media (max-width: 576px) {
+    .rapor-hero h4 { font-size: 0.95rem; }
+    .rapor-hero p { font-size: 0.75rem; }
+    .rapor-hero .d-flex { flex-direction: column; align-items: flex-start !important; }
+    .rapor-hero .hero-actions { width: 100%; }
+    .rapor-hero .hero-actions .btn { flex: 1; text-align: center; }
+
+    .rapor-actions .btn { width: 28px; height: 28px; font-size: 0.7rem; }
+}
+
+/* === Table Responsive Mobile Labels === */
+@media (max-width: 768px) {
+    .page-table-card .table-responsive { font-size: 0.72rem; }
+    .page-table-card .table td[data-label]::before {
+        content: attr(data-label);
+        font-weight: 700; color: #475569;
+        display: block; margin-bottom: 0.2rem;
+        font-size: 0.65rem; text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+}
