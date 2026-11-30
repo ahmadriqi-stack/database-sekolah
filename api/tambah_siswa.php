@@ -5,8 +5,8 @@
  */
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../includes/auth.php';
-// Samakan dengan pages/siswa/tambah.php — hanya admin yang boleh tambah siswa
-require_admin();
+// Admin atau wali kelas rombel yang bersangkutan
+require_guru_or_admin();
 
 // Rate limit — 5 req / 60 detik
 if (!check_rate_limit('api_admin_tambah_siswa', 5, 60)) {
@@ -36,6 +36,8 @@ if (!verify_csrf($csrf_token)) {
     exit;
 }
 
+$is_admin = (get_user_role() === 'admin');
+
 // Ambil & validasi input
 $nis = trim($input['nis'] ?? '');
 $nisn = trim($input['nisn'] ?? '');
@@ -59,6 +61,12 @@ $nisn = preg_replace('/[^0-9]/', '', $nisn);
 if (empty($nama) || empty($jk)) {
     http_response_code(422);
     echo json_encode(['success' => false, 'error' => 'Nama lengkap dan jenis kelamin harus diisi!']);
+    exit;
+}
+
+if (!$is_admin && !is_wali_kelas($conn, $rombel_id)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'error' => 'Akses ditolak — Anda bukan wali kelas rombel ini.']);
     exit;
 }
 

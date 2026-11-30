@@ -419,6 +419,11 @@ require_once __DIR__ . '/../../includes/header.php';
             <a href="<?= base_url('/pages/rombel/index.php') ?>" class="btn btn-outline-light btn-sm">
                 <i class="bi bi-arrow-left me-1"></i> Kembali
             </a>
+            <?php if ($can_edit): ?>
+            <a href="<?= base_url('/pages/siswa/tambah.php?rombel_id=' . $rombel_id) ?>" class="btn btn-light btn-sm fw-semibold" style="color:#1e40af;">
+                <i class="bi bi-person-plus me-1"></i> Tambah Siswa
+            </a>
+            <?php endif; ?>
             <button onclick="window.print()" class="btn btn-light btn-sm fw-semibold" style="color:#1e40af;">
                 <i class="bi bi-printer me-1"></i> Cetak
             </button>

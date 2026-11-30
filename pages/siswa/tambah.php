@@ -1,12 +1,24 @@
 <?php
 $page_title = 'Tambah Siswa';
 require_once __DIR__ . '/../../includes/auth.php';
-// Tambah/ubah data siswa: admin saja (guru hanya baca/cetak)
-require_admin();
+require_guru_or_admin();
 
 // Ambil data rombel
 $rombels = $conn->query("SELECT id, nama_kelas FROM rombel ORDER BY tingkat, nama_kelas");
 $error = '';
+$rombel_preselect = intval($_GET['rombel_id'] ?? 0);
+
+// Privilege: admin boleh semua; wali kelas hanya rombel yang diwalikan
+$is_admin = (get_user_role() === 'admin');
+if ($is_admin) {
+    $rombels = $conn->query("SELECT id, nama_kelas FROM rombel ORDER BY tingkat, nama_kelas");
+} else {
+    $my_guru_id = intval(get_current_guru_id() ?: 0);
+    $rombels = $conn->prepare("SELECT id, nama_kelas FROM rombel WHERE wali_kelas_id=? ORDER BY tingkat, nama_kelas");
+    $rombels->bind_param("i", $my_guru_id);
+    $rombels->execute();
+    $rombels = $rombels->get_result();
+}
 
 // Proses form
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -36,6 +48,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($nama) || empty($jk)) {
         $error = 'Nama lengkap dan jenis kelamin harus diisi!';
+    } elseif (!$is_admin && !is_wali_kelas($conn, $rombel_id)) {
+        $error = 'Akses ditolak — Anda bukan wali kelas rombel ini.';
     } else {
         $stmt = $conn->prepare("INSERT INTO siswa (nis, nisn, nama_lengkap, jenis_kelamin, tempat_lahir, tanggal_lahir, agama, alamat, no_hp, nama_ortu, no_hp_ortu, rombel_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         $stmt->bind_param("sssssssssssis", $nis, $nisn, $nama, $jk, $tempat_lahir, $tanggal_lahir, $agama, $alamat, $no_hp, $nama_ortu, $no_hp_ortu, $rombel_id, $status);
