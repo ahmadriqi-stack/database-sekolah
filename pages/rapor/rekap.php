@@ -26,13 +26,13 @@ $nip_kepsek = !empty($sekolah['nip_kepsek']) ? $sekolah['nip_kepsek'] : '911111-
 
 // ─── Tanggal Rapor ───
 $bulanIndo = [1=>'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-$tanggal_param = trim($_GET['tanggal'] ?? '');
+$tanggal_param = trim($_GET['tanggal'] ?? $_GET['tanggal_edit'] ?? '');
 if (!empty($tanggal_param) && strtotime($tanggal_param)) {
     $ts = strtotime($tanggal_param);
     $tanggal_display = date('j', $ts) . ' ' . $bulanIndo[(int)date('n', $ts)] . ' ' . date('Y', $ts);
 } else {
-    // Default sesuai tanggal rapor aktif atau saat ini
-    $tanggal_display = '24 Juni 2026';
+    // Default: 23 Desember 2026 untuk semester ganjil, 24 Juni 2026 untuk semester genap
+    $tanggal_display = ($semester === 'Ganjil') ? '23 Desember 2026' : '24 Juni 2026';
 }
 
 // ─── Daftar Rombel ───
