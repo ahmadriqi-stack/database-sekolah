@@ -83,6 +83,7 @@ $stmt->bind_param("sssssssssssis", $nis, $nisn, $nama, $jk, $tempat_lahir, $tang
 if ($stmt->execute()) {
     $new_id = $stmt->insert_id;
     $stmt->close();
+    wa_notify('TAMBAH_SISWA', "Siswa '$nama' (ID: $new_id) ditambahkan via API");
 
     echo json_encode([
         'success' => true,

@@ -6,6 +6,7 @@ require_once __DIR__ . '/koneksi.php';
 require_once __DIR__ . '/includes/helpers.php';
 if (isset($_SESSION['user_id'])) {
     audit_log($conn, 'LOGOUT', 'User: ' . ($_SESSION['user_username'] ?? ''));
+wa_notify('LOGOUT', 'User: ' . ($_SESSION['user_username'] ?? ''));
 }
 
 // Simpan session ID lama untuk dihapus cookienya

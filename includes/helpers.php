@@ -1,6 +1,9 @@
 <?php
 // Fungsi Utility
 
+require_once __DIR__ . '/../config/wa.php';
+require_once __DIR__ . '/wa_notify.php';
+
 /**
  * Format tanggal ke format Indonesia
  */

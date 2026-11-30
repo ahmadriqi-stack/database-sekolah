@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bind_param("sssssssssssisi", $nis, $nisn, $nama, $jk, $tempat_lahir, $tanggal_lahir, $agama, $alamat, $no_hp, $nama_ortu, $no_hp_ortu, $rombel_id, $status, $id);
 
         if ($stmt->execute()) {
+            wa_notify('EDIT_SISWA', "Siswa ID $id ('$nama') diupdate");
             set_flash('success', 'Data siswa berhasil diupdate!');
             redirect(base_url('/pages/siswa/index.php'));
         } else {

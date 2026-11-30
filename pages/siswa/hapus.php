@@ -14,6 +14,7 @@ $stmt = $conn->prepare("DELETE FROM siswa WHERE id = ?");
 $stmt->bind_param("i", $id);
 
 if ($stmt->execute()) {
+    wa_notify('HAPUS_SISWA', "Siswa ID $id dihapus");
     set_flash('success', 'Data siswa berhasil dihapus!');
 } else {
     set_flash('danger', 'Gagal menghapus data siswa!');

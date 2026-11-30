@@ -105,6 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     // Audit log login
                     audit_log($conn, 'LOGIN', 'User: ' . $username . ' (ID: ' . $user['id'] . ')');
+                    wa_notify('LOGIN', "User: $username (ID: {$user['id']})");
 
                     // Sinkronkan logo sekolah sekali saat login sukses (bukan di GET)
                     try {
@@ -177,6 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt2->close();
 
                     audit_log($conn, 'LOGIN', 'User: ' . $username . ' (ID: ' . $user['id'] . ')');
+                    wa_notify('LOGIN', "User: $username (ID: {$user['id']})");
                     redirect(base_url('/index.php'));
                 } else {
                     $attempts['count']++;

@@ -54,6 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->bind_param("sssssssssssis", $nis, $nisn, $nama, $jk, $tempat_lahir, $tanggal_lahir, $agama, $alamat, $no_hp, $nama_ortu, $no_hp_ortu, $rombel_id, $status);
 
         if ($stmt->execute()) {
+            wa_notify('TAMBAH_SISWA', "Siswa '$nama' ditambahkan ke rombel $rombel_id");
             set_flash('success', 'Data siswa berhasil ditambahkan!');
             redirect(base_url('/pages/siswa/index.php'));
         } else {

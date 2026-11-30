@@ -85,6 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['hapus_semua'] ?? '') === '
             }
         }
         $conn->commit();
+        wa_notify('HAPUS_SEMUA_NILAI', "Hapus semua nilai/rapor/capaian/absensi manual rombel $rombel_post TA $ta_id");
         set_flash('success', "Semua nilai, rapor, capaian pembelajaran, & ketidakhadiran untuk kelas ini berhasil dihapus.");
     } catch (Throwable $e) {
         $conn->rollback();

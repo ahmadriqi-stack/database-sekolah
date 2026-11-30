@@ -22,6 +22,7 @@ if ($stmt) {
     $stmt->close();
 
     audit_log($conn, 'HAPUS_SEMUA_SISWA', "Menghapus $deleted siswa (sebelumnya ada $total_before)");
+    wa_notify('HAPUS_SISWA_SEMUA', "Menghapus $deleted siswa (sebelumnya ada $total_before)");
 
     set_flash('success', "Berhasil menghapus <strong>$deleted siswa</strong>. Semua data terkait (nilai, rapor, absensi, dll.) juga telah dihapus.");
 } else {

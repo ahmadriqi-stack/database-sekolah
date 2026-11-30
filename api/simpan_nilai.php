@@ -325,6 +325,8 @@ try {
 
     $conn->commit();
 
+    wa_notify('SIMPAN_NILAI', "$saved nilai, $saved_capaian capaian, $saved_rapor rapor, $saved_absensi absensi untuk rombel $rombel_id TA $ta_id");
+
     echo json_encode([
         'success' => true,
         'saved' => $saved,
