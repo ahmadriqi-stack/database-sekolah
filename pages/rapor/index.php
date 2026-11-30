@@ -676,9 +676,6 @@ require_once __DIR__ . '/../../includes/header.php';
                 <a href="<?= base_url('/pages/rapor/download.php') ?>" class="btn-ghost-light">
                     <i class="bi bi-file-earmark-excel me-1"></i> Download Excel
                 </a>
-                <a href="<?= base_url('/pages/rapor/print.php') ?>" class="btn-ghost-light" target="_blank">
-                    <i class="bi bi-printer me-1"></i> Print Rekap
-                </a>
                 <a href="<?= base_url('/pages/rapor/cetak_massal.php') ?>" class="btn-white">
                     <i class="bi bi-printer me-1"></i> Cetak Massal
                 </a>
@@ -707,9 +704,6 @@ require_once __DIR__ . '/../../includes/header.php';
     <?php endif; ?>
     <a class="rp-menu-link i-cetak" href="<?= base_url('/pages/rapor/download.php') ?>">
         <i class="bi bi-file-earmark-excel"></i> Download Excel
-    </a>
-    <a class="rp-menu-link i-cetak" href="<?= base_url('/pages/rapor/print.php') ?>" target="_blank">
-        <i class="bi bi-printer"></i> Print Rekap
     </a>
     <a class="rp-menu-link i-cetak" href="<?= base_url('/pages/rapor/cetak_massal.php') ?>">
         <i class="bi bi-printer"></i> Cetak Massal
