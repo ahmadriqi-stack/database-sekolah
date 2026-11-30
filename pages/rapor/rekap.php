@@ -363,6 +363,8 @@ if ($is_excel) {
         }
         table.table-rekap {
             width: 100%;
+            max-width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
             font-size: 7.5pt;
             border: 1.5px solid #000;
@@ -372,6 +374,10 @@ if ($is_excel) {
             padding: 2.5px 2px;
             text-align: center;
             vertical-align: middle;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
         }
         table.table-rekap th {
             background-color: #f2f2f2;
@@ -382,7 +388,9 @@ if ($is_excel) {
             padding-left: 5px;
             font-weight: 600;
             text-transform: uppercase;
-            white-space: nowrap;
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: anywhere;
         }
         .v-text {
             writing-mode: vertical-rl;
@@ -393,9 +401,12 @@ if ($is_excel) {
             margin: 0 auto;
             padding: 5px 1px;
             height: 105px;
+            max-height: 105px;
             font-size: 7pt;
             font-weight: bold;
             line-height: 1.1;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .th-rank {
             background-color: #b45f06 !important;
