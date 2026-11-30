@@ -64,6 +64,12 @@ if (empty($nama) || empty($jk)) {
     exit;
 }
 
+if (!$is_admin && !$rombel_id) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'error' => 'Rombel/kelas wajib dipilih.']);
+    exit;
+}
+
 if (!$is_admin && !is_wali_kelas($conn, $rombel_id)) {
     http_response_code(403);
     echo json_encode(['success' => false, 'error' => 'Akses ditolak — Anda bukan wali kelas rombel ini.']);

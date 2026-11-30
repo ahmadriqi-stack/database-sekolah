@@ -4,7 +4,6 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_guru_or_admin();
 
 // Ambil data rombel
-$rombels = $conn->query("SELECT id, nama_kelas FROM rombel ORDER BY tingkat, nama_kelas");
 $error = '';
 $rombel_preselect = intval($_GET['rombel_id'] ?? 0);
 

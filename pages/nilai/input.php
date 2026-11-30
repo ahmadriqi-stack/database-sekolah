@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['hapus_semua'] ?? '') === '
         if (function_exists('absensi_ta_range')) {
             $abs_range = absensi_ta_range($conn, $ta_id);
             if ($abs_range) {
-                $del_abs = $conn->prepare("DELETE FROM absensi_siswa WHERE rombel_id=? AND tanggal BETWEEN ? AND ?");
+                $del_abs = $conn->prepare("DELETE FROM absensi_siswa WHERE rombel_id=? AND tanggal BETWEEN ? AND ? AND keterangan='Input Rapor'");
                 if ($del_abs) {
                     $del_abs->bind_param("iss", $rombel_post, $abs_range[0], $abs_range[1]);
                     $del_abs->execute();
