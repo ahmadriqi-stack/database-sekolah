@@ -562,7 +562,7 @@ if ($is_excel) {
             <input type="hidden" name="tanggal" value="<?= e($tanggal_display) ?>">
             <div class="filter-item">
                 <label for="pilihKelas" class="filter-label"><i class="bi bi-building"></i> Kelas:</label>
-                <select id="pilihKelas" name="kelas" class="form-select form-select-sm" style="width: 160px; border-color: #cbd5e1; font-weight: 600; cursor: pointer;" onchange="this.form.submit()">
+                <select id="pilihKelas" name="kelas" class="form-select form-select-sm" style="width: 160px; border-color: #cbd5e1; font-weight: 600; cursor: pointer;" onchange="window.location.href='?kelas='+this.value">
                     <?php foreach ($all_rombels as $r): ?>
                         <option value="<?= $r['id'] ?>" <?= $filter_kelas == $r['id'] ? 'selected' : '' ?>>
                             <?= e($r['nama_kelas']) ?> (Tk <?= $r['tingkat'] ?>)
