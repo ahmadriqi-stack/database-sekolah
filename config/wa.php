@@ -9,7 +9,7 @@ define('WA_FONNTE_TOKEN', getenv('WA_FONNTE_TOKEN') ?: '');
 
 // Nomor WA tujuan (format internasional tanpa +, contoh: 628123456789)
 // Bisa dipisah koma untuk beberapa nomor: '628111,628222'
-define('WA_NOTIFY_TO', getenv('WA_NOTIFY_TO') ?: '628111111111');
+define('WA_NOTIFY_TO', getenv('WA_NOTIFY_TO') ?: '6281617809271');
 
 // Aktif/nonaktif — set false untuk menonaktifkan sementara tanpa hapus token
 define('WA_NOTIFY_ENABLED', getenv('WA_NOTIFY_ENABLED') !== '0');
