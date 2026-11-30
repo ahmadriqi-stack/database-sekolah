@@ -533,6 +533,9 @@ if ($is_excel) {
             .action-bar {
                 display: none !important;
             }
+            .back-nav-bottom {
+                display: none !important;
+            }
             .rekap-sheet {
                 box-shadow: none !important;
                 padding: 0 !important;
@@ -758,6 +761,14 @@ if ($is_excel) {
             </td>
         </tr>
     </table>
+
+    <?php if (!$is_excel): ?>
+    <div class="back-nav-bottom" style="margin-top: 18px; text-align: center;">
+        <a href="<?= base_url('/pages/rapor/index.php') ?>" class="btn toolbar-btn btn-back-nav">
+            <i class="bi bi-arrow-left"></i> Kembali ke Rapor PSAS
+        </a>
+    </div>
+    <?php endif; ?>
 </div>
 
 </body>
