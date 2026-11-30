@@ -179,6 +179,7 @@ function canAccess($roles) {
                     <a class="sidebar-link <?= ($current_dir=='pembelajaran')?'active':'' ?>" href="<?= base_url('/pages/pembelajaran/index.php') ?>"><i class="bi bi-book-half"></i><span>Modul Ajar</span></a>
                     <a class="sidebar-link <?= ($current_dir=='nilai')?'active':'' ?>" href="<?= base_url('/pages/nilai/index.php') ?>"><i class="bi bi-pencil-square"></i><span>Input Nilai</span></a>
                     <a class="sidebar-link <?= ($current_dir=='rapor' && $current_page=='index.php')?'active':'' ?>" href="<?= base_url('/pages/rapor/index.php') ?>"><i class="bi bi-file-earmark-pdf-fill"></i><span>Rapor PSAS</span></a>
+                    <a class="sidebar-link <?= ($current_page=='rekap.php')?'active':'' ?>" href="<?= base_url('/pages/rapor/rekap.php') ?>"><i class="bi bi-table"></i><span>Rekap Nilai PSAS</span></a>
                     <a class="sidebar-link" href="<?= base_url('/pages/rapor/download.php') ?>"><i class="bi bi-file-earmark-spreadsheet"></i><span>Rekap Nilai (Excel)</span></a>
                     <a class="sidebar-link <?= ($current_page=='cetak_massal.php')?'active':'' ?>" href="<?= base_url('/pages/rapor/cetak_massal.php') ?>"><i class="bi bi-printer-fill"></i><span>Cetak Rapor Massal</span></a>
                     <a class="sidebar-link <?= ($current_dir=='psts'&&$current_page!='cover_psts.php')?'active':'' ?>" href="<?= base_url('/pages/psts/index.php') ?>"><i class="bi bi-journal-bookmark-fill"></i><span>Rapor PSTS</span></a>

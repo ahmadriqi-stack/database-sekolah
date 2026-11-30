@@ -673,6 +673,9 @@ require_once __DIR__ . '/../../includes/header.php';
                     <i class="bi bi-gear me-1"></i> Setting
                 </a>
                 <?php endif; ?>
+                <a href="<?= base_url('/pages/rapor/rekap.php' . ($filter_kelas ? '?kelas='.$filter_kelas : '')) ?>" class="btn-ghost-light">
+                    <i class="bi bi-table me-1"></i> Rekap Nilai PSAS
+                </a>
                 <a href="<?= base_url('/pages/rapor/download.php') ?>" class="btn-ghost-light">
                     <i class="bi bi-file-earmark-excel me-1"></i> Download Excel
                 </a>
@@ -702,6 +705,9 @@ require_once __DIR__ . '/../../includes/header.php';
         <i class="bi bi-file-earmark-excel"></i> Import
     </a>
     <?php endif; ?>
+    <a class="rp-menu-link i-cetak" href="<?= base_url('/pages/rapor/rekap.php' . ($filter_kelas ? '?kelas='.$filter_kelas : '')) ?>">
+        <i class="bi bi-table"></i> Rekap Nilai PSAS
+    </a>
     <a class="rp-menu-link i-cetak" href="<?= base_url('/pages/rapor/download.php') ?>">
         <i class="bi bi-file-earmark-excel"></i> Download Excel
     </a>
