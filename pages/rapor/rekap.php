@@ -375,7 +375,6 @@ if ($is_excel) {
             text-align: center;
             vertical-align: middle;
             overflow: hidden;
-            text-overflow: ellipsis;
             word-wrap: break-word;
             overflow-wrap: anywhere;
         }
@@ -391,22 +390,23 @@ if ($is_excel) {
             white-space: normal;
             word-break: break-word;
             overflow-wrap: anywhere;
+            font-size: 6.5pt;
         }
         .v-text {
             writing-mode: vertical-rl;
             transform: rotate(180deg);
-            white-space: nowrap;
+            white-space: normal;
             text-align: left;
             vertical-align: middle;
             margin: 0 auto;
             padding: 5px 1px;
-            height: 105px;
+            height: auto;
             max-height: 105px;
-            font-size: 7pt;
+            font-size: 6pt;
             font-weight: bold;
             line-height: 1.1;
             overflow: hidden;
-            text-overflow: ellipsis;
+            word-break: break-word;
         }
         .th-rank {
             background-color: #b45f06 !important;
