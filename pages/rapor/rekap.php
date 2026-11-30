@@ -323,8 +323,8 @@ if ($is_excel) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rekap Nilai PSAS — <?= e($current_rombel['nama_kelas'] ?? 'Kelas') ?> (<?= e($nama_sekolah) ?>)</title>
     <?php if (!$is_excel): ?>
-    <link href="<?= base_url('/assets/css/bootstrap.min.css') ?>" rel="stylesheet">
-    <link href="<?= base_url('/assets/css/bootstrap-icons.css') ?>" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <?php endif; ?>
     <style>
         @page {
@@ -559,9 +559,10 @@ if ($is_excel) {
 <div class="action-bar">
     <div class="toolbar-card">
         <form method="GET" class="filter-group">
+            <input type="hidden" name="tanggal" value="<?= e($tanggal_display) ?>">
             <div class="filter-item">
                 <label for="pilihKelas" class="filter-label"><i class="bi bi-building"></i> Kelas:</label>
-                <select id="pilihKelas" name="kelas" class="form-select form-select-sm" style="width: 130px; border-color: #cbd5e1; font-weight: 600;" onchange="this.form.submit()">
+                <select id="pilihKelas" name="kelas" class="form-select form-select-sm" style="width: 160px; border-color: #cbd5e1; font-weight: 600; cursor: pointer;" onchange="this.form.submit()">
                     <?php foreach ($all_rombels as $r): ?>
                         <option value="<?= $r['id'] ?>" <?= $filter_kelas == $r['id'] ? 'selected' : '' ?>>
                             <?= e($r['nama_kelas']) ?> (Tk <?= $r['tingkat'] ?>)
@@ -574,7 +575,7 @@ if ($is_excel) {
 
             <div class="filter-item">
                 <label for="tglRapor" class="filter-label"><i class="bi bi-calendar-event"></i> Tgl Rapor:</label>
-                <input type="text" id="tglRapor" name="tanggal" class="form-control form-control-sm" style="width: 130px; border-color: #cbd5e1; font-weight: 500;" value="<?= e($tanggal_display) ?>" placeholder="24 Juni 2026">
+                <input type="text" id="tglRapor" name="tanggal_edit" class="form-control form-control-sm" style="width: 140px; border-color: #cbd5e1; font-weight: 500;" value="<?= e($tanggal_display) ?>" placeholder="24 Juni 2026">
             </div>
 
             <button type="submit" class="btn toolbar-btn btn-filter">

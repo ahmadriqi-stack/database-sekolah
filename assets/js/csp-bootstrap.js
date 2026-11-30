@@ -133,7 +133,7 @@
             if (target && target.click) target.click();
             return;
         }
-        if (el.hasAttribute('data-submit-form')) {
+        if (el.hasAttribute('data-submit-form') && el.tagName !== 'SELECT') {
             e.preventDefault();
             var form = el.form || closestEl(el, 'form');
             if (form && form.submit) form.submit();
