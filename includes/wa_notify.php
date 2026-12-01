@@ -1,18 +1,18 @@
 <?php
 /**
- * Notifikasi WhatsApp via Fonnte — non-blocking (fire-and-forget).
+ * Notifikasi Telegram — non-blocking (fire-and-forget).
  * Dipanggil setelah aksi penting (login, simpan/hapus data, dll).
- * Tidak mempengaruhi flow utama jika WA gagal.
+ * Tidak mempengaruhi flow utama jika Telegram gagal.
  */
 
 function wa_notify($action, $details = '') {
-    if (!defined('WA_NOTIFY_ENABLED') || !WA_NOTIFY_ENABLED) return false;
-    if (!defined('WA_FONNTE_TOKEN') || WA_FONNTE_TOKEN === '') return false;
+    if (!defined('TG_NOTIFY_ENABLED') || !TG_NOTIFY_ENABLED) return false;
+    if (!defined('TG_BOT_TOKEN') || TG_BOT_TOKEN === '') return false;
 
-    $waActions = $GLOBALS['WA_NOTIFY_ACTIONS'] ?? [];
-    if (!empty($waActions) && !in_array($action, $waActions, true)) return false;
+    $tgActions = $GLOBALS['WA_NOTIFY_ACTIONS'] ?? [];
+    if (!empty($tgActions) && !in_array($action, $tgActions, true)) return false;
 
-    $to = defined('WA_NOTIFY_TO') ? WA_NOTIFY_TO : '';
+    $to = defined('TG_CHAT_ID') ? TG_CHAT_ID : '';
     if ($to === '') return false;
 
     $user = $_SESSION['user_username'] ?? ($_SESSION['nama_lengkap'] ?? 'system');
@@ -33,24 +33,21 @@ function wa_notify($action, $details = '') {
     $ok = false;
     foreach ($targets as $target) {
         $payload = [
-            'target' => $target,
-            'message' => $pesan,
+            'chat_id' => $target,
+            'text' => $pesan,
+            'parse_mode' => 'Markdown',
         ];
-        $ch = curl_init('https://api.fonnte.com/send');
+        $ch = curl_init('https://api.telegram.org/bot' . TG_BOT_TOKEN . '/sendMessage');
         curl_setopt_array($ch, [
             CURLOPT_POST => true,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => [
-                'Authorization: ' . WA_FONNTE_TOKEN,
-                'Content-Type: application/json',
-            ],
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
             CURLOPT_POSTFIELDS => json_encode($payload),
             CURLOPT_TIMEOUT => 5,
             CURLOPT_CONNECTTIMEOUT => 3,
         ]);
         $res = curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
         if ($code >= 200 && $code < 300) $ok = true;
         else error_log("wa_notify gagal ($action): HTTP $code - " . substr((string)$res, 0, 200));
     }

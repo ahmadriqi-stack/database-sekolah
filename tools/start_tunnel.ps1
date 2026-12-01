@@ -3,6 +3,34 @@
 
 $urlFile = "D:\htdocs\siswa\tools\tunnel_url.txt"
 $cloudflared = "D:\htdocs\siswa\cloudflared.exe"
+$envFile = "D:\htdocs\siswa\.env"
+
+function Send-WaNotify($message) {
+    # Baca token & chat id dari .env
+    if (!(Test-Path $envFile)) { return }
+    $token = $null; $to = $null; $enabled = $null
+    foreach ($line in Get-Content $envFile) {
+        if ($line -match '^\s*TG_BOT_TOKEN\s*=\s*(.*)$')  { $token = $Matches[1].Trim() }
+        elseif ($line -match '^\s*TG_CHAT_ID\s*=\s*(.*)$') { $to = $Matches[1].Trim() }
+        elseif ($line -match '^\s*TG_NOTIFY_ENABLED\s*=\s*(.*)$') { $enabled = $Matches[1].Trim() }
+    }
+    if ($enabled -eq '0') { return }
+    if ([string]::IsNullOrWhiteSpace($token)) { return }
+    if ([string]::IsNullOrWhiteSpace($to)) { return }
+
+    $targets = $to -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
+    foreach ($target in $targets) {
+        $body = @{ chat_id = $target; text = $message } | ConvertTo-Json -Compress
+        try {
+            $resp = Invoke-WebRequest -Uri "https://api.telegram.org/bot${token}/sendMessage" -Method Post `
+                -Headers @{ "Content-Type" = "application/json" } `
+                -Body $body -UseBasicParsing -TimeoutSec 8
+            Write-Output "WA_NOTIFY_SENT to $target (HTTP $($resp.StatusCode))"
+        } catch {
+            Write-Output ("WA_NOTIFY_FAILED to " + $target + ": " + $($_.Exception.Message))
+        }
+    }
+}
 
 # Check if cloudflared exists
 if (!(Test-Path $cloudflared)) {
@@ -23,7 +51,8 @@ try {
 }
 
 # Start cloudflared tunnel
-$process = Start-Process -FilePath $cloudflared -ArgumentList "tunnel --url http://localhost:8888" -NoNewWindow -PassThru -RedirectStandardError "$env:TEMP\cf_err.txt" -RedirectStandardOutput "$env:TEMP\cf_out.txt"
+$argList = @("tunnel", "--url", "http://localhost:8888")
+$process = Start-Process -FilePath $cloudflared -ArgumentList $argList -WindowStyle Hidden -PassThru -RedirectStandardError "$env:TEMP\cf_err.txt" -RedirectStandardOutput "$env:TEMP\cf_out.txt"
 
 # Wait for URL to appear
 $maxWait = 20
@@ -36,6 +65,8 @@ for ($i = 0; $i -lt $maxWait; $i++) {
         $url = $match.Matches[0].Value
         $url | Out-File -FilePath $urlFile -Encoding UTF8
         Write-Output "TUNNEL_URL=$url"
+        $wanow = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+        Send-WaNotify "Tunnel Aktif - URL: $url"
         $found = $true
         break
     }
@@ -49,6 +80,8 @@ if (!$found) {
         $url = $match.Matches[0].Value
         $url | Out-File -FilePath $urlFile -Encoding UTF8
         Write-Output "TUNNEL_URL=$url"
+        $wanow = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+        Send-WaNotify "Tunnel Aktif - URL: $url"
     } else {
         Write-Output "ERROR: Could not get tunnel URL after ${maxWait}s"
     }

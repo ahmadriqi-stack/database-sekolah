@@ -1,21 +1,19 @@
 <?php
 /**
- * Konfigurasi Notifikasi WhatsApp via Fonnte
- * Dapatkan token di https://fonnte.com/ setelah daftar & connect device.
+ * Konfigurasi Notifikasi Telegram
+ * Buat bot via @BotFather → dapat token. Chat ID via @userinfobot.
  */
 
-// Token Fonnte (WAJIB diisi agar notifikasi aktif)
-define('WA_FONNTE_TOKEN', getenv('WA_FONNTE_TOKEN') ?: '');
+// Token bot Telegram (WAJIB diisi agar notifikasi aktif)
+define('TG_BOT_TOKEN', getenv('TG_BOT_TOKEN') ?: '');
 
-// Nomor WA tujuan (format internasional tanpa +, contoh: 628123456789)
-// Bisa dipisah koma untuk beberapa nomor: '628111,628222'
-define('WA_NOTIFY_TO', getenv('WA_NOTIFY_TO') ?: '6281617809271');
+// Chat ID tujuan. Bisa dipisah koma untuk beberapa chat.
+define('TG_CHAT_ID', getenv('TG_CHAT_ID') ?: '');
 
 // Aktif/nonaktif — set false untuk menonaktifkan sementara tanpa hapus token
-define('WA_NOTIFY_ENABLED', getenv('WA_NOTIFY_ENABLED') !== '0');
+define('TG_NOTIFY_ENABLED', getenv('TG_NOTIFY_ENABLED') !== '0');
 
 // Hanya kirim untuk aksi tertentu (action list). Kosong = semua aksi penting.
-// Contoh: ['LOGIN','SIMPAN_NILAI','TAMBAH_SISWA','HAPUS_SISWA']
 $WA_NOTIFY_ACTIONS = [
     'LOGIN',
     'LOGOUT',
