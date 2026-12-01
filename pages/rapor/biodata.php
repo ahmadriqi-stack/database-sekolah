@@ -63,17 +63,24 @@ require_once __DIR__ . '/../../includes/header.php';
 .bio-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:10px; line-height:1.35; }
 .bio-table th, .bio-table td { border:0; padding:2px 0; vertical-align:top; }
 .bio-table th { width:30px; text-align:left; font-weight:400; }
-.bio-table td:nth-child(2) { width:42%; font-weight:400; padding-right:8px; }
-.bio-table td:nth-child(3) { width:auto; }
+.bio-table td:nth-child(2) { width:42%; padding-right:8px; }
+.bio-table td:nth-child(2)::after { content: ':'; float:right; }
 .bio-table .bio-subitem { padding-left:18px; }
-.bio-section td { padding-top:4px; font-weight:400 !important; background:transparent; }
-.bio-photo-row { display:flex; justify-content:center; margin-top:28px; min-height:113px; padding-right:140px; }
-.bio-photo { width:72px; height:96px; border:1px solid #999; display:flex; align-items:center; justify-content:center; text-align:center; font-size:9px; background:#fff; overflow:hidden; }
+.bio-section td { padding-top:4px; }
+.bio-photo-row { display:flex; align-items:flex-start; justify-content:center; gap:18mm; margin-top:28px; min-height:113px; }
+.bio-photo { width:72px; height:96px; border:1px solid #999; display:flex; align-items:center; justify-content:center; text-align:center; font-size:9px; background:#fff; overflow:hidden; flex:0 0 auto; }
 .bio-photo img { width:100%; height:100%; object-fit:cover; }
-.bio-sign { width:190px; margin-left:auto; margin-top:-108px; text-align:left; font-size:10px; line-height:1.35; padding-top:0; }
+.bio-sign { width:190px; text-align:left; font-size:10px; line-height:1.35; }
 .bio-sign .name { margin-top:58px; font-weight:700; text-decoration:underline; }
-@media print { .bio-sheet { padding:18mm 18mm 12mm; } }
-@media print { @page { size:215mm 330mm; margin:12mm; } body { background:#fff !important; } .no-print, .sidebar, .topbar, footer { display:none !important; } .main-content { margin:0 !important; padding:0 !important; } .bio-card { border:0; box-shadow:none; } .bio-sheet { border:0; padding:0; min-height:275mm; } }
+@media print {
+    @page { size:215mm 330mm; margin:12mm; }
+    body { background:#fff !important; }
+    .no-print, .sidebar, .topbar, footer { display:none !important; }
+    .main-content { margin:0 !important; padding:0 !important; }
+    .bio-card { border:0; box-shadow:none; }
+    .bio-sheet { border:0; padding:0; min-height:275mm; }
+    .bio-table, .bio-photo-row { page-break-inside:avoid; }
+}
 </style>
 
 <div class="bio-hero d-flex justify-content-between align-items-center gap-3">
