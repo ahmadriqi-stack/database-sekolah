@@ -11,7 +11,7 @@ $rombels = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tin
 $sekolah = $conn->query("SELECT * FROM sekolah LIMIT 1")->fetch_assoc() ?: [];
 
 $sql = "SELECT s.id, s.nis, s.nisn, s.nama_lengkap, s.jenis_kelamin,
-               s.tempat_lahir, s.tanggal_lahir, s.agama, s.status_keluarga, s.anak_ke,
+               s.tempat_lahir, s.tanggal_lahir, s.agama, s.status_keluarga, s.anak_ke, s.foto,
                s.sekolah_asal, s.tanggal_diterima, s.diterima_kelas, s.alamat, s.alamat_ortu, s.no_hp,
                s.nama_ortu, s.nama_ayah, s.nama_ibu, s.pekerjaan_ayah, s.pekerjaan_ibu,
                s.no_hp_ortu, s.status, r.nama_kelas, r.tingkat
@@ -56,20 +56,23 @@ require_once __DIR__ . '/../../includes/header.php';
 <style>
 .bio-hero { background: linear-gradient(135deg,#0f172a,#1d4ed8,#60a5fa); border-radius:20px; padding:1.5rem 1.8rem; color:#fff; margin-bottom:1rem; }
 .bio-card { border:1px solid #e5e7eb; border-radius:16px; box-shadow:0 4px 18px rgba(15,23,42,.06); }
-.bio-sheet { position:relative; background:#fff; border:1px solid #111827; padding:28px 34px; min-height:275mm; color:#111; font-family:Arial,sans-serif; }
-.bio-sheet-head { text-align:center; border-bottom:2px solid #111; padding-bottom:10px; margin-bottom:14px; }
-.bio-sheet-head h4 { margin:0; font-size:16px; font-weight:700; text-transform:uppercase; }
-.bio-sheet-head p { margin:3px 0 0; font-size:12px; }
-.bio-table { width:100%; border-collapse:collapse; font-size:12px; }
-.bio-table th, .bio-table td { border:1px solid #555; padding:5px 7px; vertical-align:top; }
-.bio-table th { width:34px; text-align:center; font-weight:700; }
-.bio-table td:nth-child(2) { width:36%; font-weight:600; }
-.bio-table td:nth-child(3) { width:46%; }
-.bio-section td { background:#e5e7eb; font-weight:700 !important; }
-.bio-photo-row { display:flex; justify-content:flex-end; margin-top:12px; min-height:113px; padding-right:35px; }
-.bio-photo { width:85px; height:113px; border:1px solid #555; display:flex; align-items:center; justify-content:center; text-align:center; font-size:10px; background:#fff; }
-.bio-sign { width:260px; margin-left:auto; text-align:center; font-size:12px; line-height:1.5; padding-top:18px; }
-.bio-sign .name { margin-top:52px; font-weight:700; text-decoration:underline; }
+.bio-sheet { position:relative; background:#fff; border:0; padding:24px 42px; min-height:275mm; color:#111; font-family:Arial,sans-serif; }
+.bio-sheet-head { text-align:center; margin-bottom:22px; }
+.bio-sheet-head .school-name, .bio-sheet-head .school-address, .bio-sheet-head p { display:none; }
+.bio-sheet-head h4 { margin:0; font-size:14px; font-weight:700; text-transform:uppercase; }
+.bio-table { width:100%; border-collapse:collapse; font-size:10px; line-height:1.35; }
+.bio-table th, .bio-table td { border:0; padding:2px 0; vertical-align:top; }
+.bio-table th { width:28px; text-align:left; font-weight:400; }
+.bio-table td:nth-child(2) { width:42%; font-weight:400; padding-right:8px; }
+.bio-table td:nth-child(2)::after { content: ':'; float:right; }
+.bio-table td:nth-child(3) { width:58%; }
+.bio-section td { padding-top:4px; font-weight:400 !important; background:transparent; }
+.bio-photo-row { display:flex; justify-content:center; margin-top:28px; min-height:113px; padding-right:140px; }
+.bio-photo { width:72px; height:96px; border:1px solid #999; display:flex; align-items:center; justify-content:center; text-align:center; font-size:9px; background:#fff; overflow:hidden; }
+.bio-photo img { width:100%; height:100%; object-fit:cover; }
+.bio-sign { width:190px; margin-left:auto; margin-top:-108px; text-align:left; font-size:10px; line-height:1.35; padding-top:0; }
+.bio-sign .name { margin-top:58px; font-weight:700; text-decoration:underline; }
+@media print { .bio-sheet { padding:18mm 18mm 12mm; } }
 @media print { @page { size:215mm 330mm; margin:12mm; } body { background:#fff !important; } .no-print, .sidebar, .topbar, footer { display:none !important; } .main-content { margin:0 !important; padding:0 !important; } .bio-card { border:0; box-shadow:none; } .bio-sheet { border:0; padding:0; min-height:275mm; } }
 </style>
 
@@ -128,8 +131,10 @@ require_once __DIR__ . '/../../includes/header.php';
         <?php else: ?>
         <div class="bio-sheet">
             <div class="bio-sheet-head">
+                <div class="school-name"><?= e($sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA') ?></div>
+                <div class="school-address"><?= e($sekolah['alamat'] ?? $sekolah['alamat_sekolah'] ?? '') ?></div>
                 <h4>Keterangan Tentang Diri Peserta Didik</h4>
-                <p><?= e($sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA') ?></p>
+                <p><?= e($selected['nama_kelas'] ?? '') ?></p>
             </div>
             <table class="bio-table">
                 <tr><th>1</th><td>Nama Peserta Didik (Lengkap)</td><td><?= e($selected['nama_lengkap']) ?></td></tr>
@@ -142,15 +147,15 @@ require_once __DIR__ . '/../../includes/header.php';
                 <tr><th>8</th><td>Alamat Peserta Didik</td><td><?= nl2br(e($selected['alamat'] ?: '-')) ?></td></tr>
                 <tr><th>9</th><td>Nomor Telepon Rumah</td><td><?= e($selected['no_hp'] ?: '-') ?></td></tr>
                 <tr><th>10</th><td>Sekolah Asal</td><td><?= e($selected['sekolah_asal'] ?: '-') ?></td></tr>
-                <tr><th>11</th><td>Diterima di sekolah ini</td><td><div>a. Di kelas: <?= e($selected['diterima_kelas'] ?: '-') ?></div><div>b. Pada tanggal: <?= $selected['tanggal_diterima'] ? e(format_tanggal($selected['tanggal_diterima'], 'd M Y')) : '-' ?></div></td></tr>
-                <tr class="bio-section"><td colspan="3">12. Nama Orang Tua</td></tr>
-                <tr><th>a.</th><td>Ayah</td><td><?= e(($selected['nama_ayah'] ?? '') ?: ($selected['nama_ortu'] ?? '-')) ?></td></tr>
-                <tr><th>b.</th><td>Ibu</td><td><?= e($selected['nama_ibu'] ?? '-') ?></td></tr>
+                <tr><th>11</th><td>Diterima di sekolah ini</td><td><div>Di kelas : <?= e($selected['diterima_kelas'] ?: '-') ?></div><div>Pada tanggal : <?= $selected['tanggal_diterima'] ? e(format_tanggal($selected['tanggal_diterima'], 'd M Y')) : '-' ?></div></td></tr>
+                <tr class="bio-section"><th>12</th><td>Nama Orang Tua</td><td></td></tr>
+                <tr><th></th><td>a. Ayah</td><td><?= e(($selected['nama_ayah'] ?? '') ?: ($selected['nama_ortu'] ?? '-')) ?></td></tr>
+                <tr><th></th><td>b. Ibu</td><td><?= e($selected['nama_ibu'] ?? '-') ?></td></tr>
                 <tr><th>13</th><td>Alamat Orangtua</td><td><?= nl2br(e(($selected['alamat_ortu'] ?? '') ?: ($selected['alamat'] ?? '-'))) ?></td></tr>
                 <tr><th>14</th><td>Nomor Telepon Rumah</td><td><?= e($selected['no_hp_ortu'] ?: '-') ?></td></tr>
-                <tr><th>15</th><td>Pekerjaan Orang Tua</td><td><div>a. Ayah: <?= e($selected['pekerjaan_ayah'] ?? '-') ?></div><div>b. Ibu: <?= e($selected['pekerjaan_ibu'] ?? '-') ?></div></td></tr>
+                <tr><th>15</th><td>Pekerjaan Orang Tua</td><td><div>a. Ayah : <?= e($selected['pekerjaan_ayah'] ?? '-') ?></div><div>b. Ibu : <?= e($selected['pekerjaan_ibu'] ?? '-') ?></div></td></tr>
             </table>
-            <div class="bio-photo-row"><div class="bio-photo">Pas foto<br>3 x 4</div></div>
+            <div class="bio-photo-row"><div class="bio-photo"><?php if (!empty($selected['foto'])): ?><img src="<?= e(base_url('/uploads/siswa/' . basename($selected['foto']))) ?>" alt="Pas foto siswa"><?php else: ?>Pas foto<br>3 x 4<?php endif; ?></div></div>
             <div class="bio-sign">
                 <?= e($sekolah['kota'] ?? '-') ?>, <?= date('d F Y') ?><br>
                 Kepala <?= e($sekolah['nama_sekolah'] ?? 'Sekolah') ?>
