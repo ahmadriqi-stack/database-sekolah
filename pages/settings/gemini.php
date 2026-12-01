@@ -325,7 +325,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <input type="hidden" name="form_action" value="save_gemini">
             <?= csrf_field() ?>
             <div class="input-group mb-2">
-                <input type="password" name="api_key" class="form-control api-key-input" value="<?= e($geminiKey) ?>" placeholder="AIzaSy...">
+                <input type="password" name="api_key" class="form-control api-key-input" value="" placeholder="AIzaSy...">
                 <button class="btn btn-outline-secondary toggle-key" type="button"><i class="bi bi-eye"></i></button>
             </div>
             <div class="d-flex gap-2">
@@ -356,7 +356,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <input type="hidden" name="form_action" value="save_groq">
             <?= csrf_field() ?>
             <div class="input-group mb-2">
-                <input type="password" name="api_key" class="form-control api-key-input" value="<?= e($groqKey) ?>" placeholder="gsk_...">
+                <input type="password" name="api_key" class="form-control api-key-input" value="" placeholder="gsk_...">
                 <button class="btn btn-outline-secondary toggle-key" type="button"><i class="bi bi-eye"></i></button>
             </div>
             <div class="d-flex gap-2">
@@ -387,7 +387,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <input type="hidden" name="form_action" value="save_openai">
             <?= csrf_field() ?>
             <div class="input-group mb-2">
-                <input type="password" name="api_key" class="form-control api-key-input" value="<?= e($openaiKey) ?>" placeholder="sk-...">
+                <input type="password" name="api_key" class="form-control api-key-input" value="" placeholder="sk-...">
                 <button class="btn btn-outline-secondary toggle-key" type="button"><i class="bi bi-eye"></i></button>
             </div>
             <div class="d-flex gap-2">
@@ -419,7 +419,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <input type="hidden" name="form_action" value="save_deepgram">
             <?= csrf_field() ?>
             <div class="input-group mb-2">
-                <input type="password" name="api_key" class="form-control api-key-input" value="<?= e($deepgramKey) ?>" placeholder="dee...">
+                <input type="password" name="api_key" class="form-control api-key-input" value="" placeholder="dee...">
                 <button class="btn btn-outline-secondary toggle-key" type="button"><i class="bi bi-eye"></i></button>
             </div>
             <div class="d-flex gap-2">

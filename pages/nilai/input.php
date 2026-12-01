@@ -1609,9 +1609,9 @@ body::before {
                                 <td style="font-weight:600; color:#0f172a; white-space:nowrap;"><?= e($s['nama_lengkap']) ?></td>
                                 <td>
                                     <div class="abs-manual" title="Total hari dalam tahun ajaran aktif — S=Sakit, I=Izin, T=Tanpa Keterangan">
-                                        <label class="am-s">S<input type="number" min="0" max="200" name="ketidakhadiran[<?= $s['id'] ?>][sakit]" value="<?= $ab['sakit'] ?>"><span class="am-unit">hr</span></label>
-                                        <label class="am-i">I<input type="number" min="0" max="200" name="ketidakhadiran[<?= $s['id'] ?>][izin]" value="<?= $ab['izin'] ?>"><span class="am-unit">hr</span></label>
-                                        <label class="am-t">T<input type="number" min="0" max="200" name="ketidakhadiran[<?= $s['id'] ?>][alpha]" value="<?= $ab['alpha'] ?>"><span class="am-unit">hr</span></label>
+                                        <label class="am-s">S<input type="number" min="0" max="200" name="ketidakhadiran[<?= $s['id'] ?>][sakit]" value="<?= e($ab['sakit']) ?>"><span class="am-unit">hr</span></label>
+                                        <label class="am-i">I<input type="number" min="0" max="200" name="ketidakhadiran[<?= $s['id'] ?>][izin]" value="<?= e($ab['izin']) ?>"><span class="am-unit">hr</span></label>
+                                        <label class="am-t">T<input type="number" min="0" max="200" name="ketidakhadiran[<?= $s['id'] ?>][alpha]" value="<?= e($ab['alpha']) ?>"><span class="am-unit">hr</span></label>
                                     </div>
                                 </td>
                                 <td>

@@ -166,6 +166,9 @@ require_once __DIR__ . '/../../includes/header.php';
                 <tr><th></th><td class="bio-subitem">b. Ibu</td><td><?= e($nama_ibu_tampil ?: '-') ?></td></tr>
                 <tr><th>13</th><td>Alamat Orangtua</td><td><?= nl2br(e(($selected['alamat_ortu'] ?? '') ?: ($selected['alamat'] ?? '-'))) ?></td></tr>
                 <tr><th>14</th><td>Nomor Telepon Rumah</td><td><?= e($selected['no_hp_ortu'] ?: '-') ?></td></tr>
+                <tr class="bio-section"><th>15</th><td>Pekerjaan Orang Tua</td><td></td></tr>
+                <tr><th></th><td class="bio-subitem">a. Ayah</td><td><?= e(trim((string)($selected['pekerjaan_ayah'] ?? '')) ?: '-') ?></td></tr>
+                <tr><th></th><td class="bio-subitem">b. Ibu</td><td><?= e(trim((string)($selected['pekerjaan_ibu'] ?? '')) ?: '-') ?></td></tr>
             </table>
             <div class="bio-photo-row"><div class="bio-photo"><?php if (!empty($selected['foto'])): ?><img src="<?= e(base_url('/uploads/siswa/' . basename($selected['foto']))) ?>" alt="Pas foto siswa"><?php else: ?>Pas foto<br>3 x 4<?php endif; ?></div></div>
             <div class="bio-sign">

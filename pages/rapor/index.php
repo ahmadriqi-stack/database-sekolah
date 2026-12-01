@@ -700,6 +700,9 @@ require_once __DIR__ . '/../../includes/header.php';
     <a class="rp-menu-link i-rapor" href="#tabel-siswa">
         <i class="bi bi-person-lines-fill"></i> Rapor PSAS
     </a>
+    <a class="rp-menu-link i-school" href="<?= base_url('/pages/rapor/biodata.php') ?>">
+        <i class="bi bi-person-vcard"></i> Biodata Siswa
+    </a>
     <?php if (get_user_role() === 'admin'): ?>
     <a class="rp-menu-link i-import" href="<?= base_url('/pages/rapor/import_excel.php') ?>">
         <i class="bi bi-file-earmark-excel"></i> Import

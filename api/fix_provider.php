@@ -6,6 +6,14 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_admin();
 require_once __DIR__ . '/../config/database.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    echo json_encode(['success' => false, 'error' => 'Metode tidak diizinkan. Gunakan POST.']);
+    exit();
+}
+check_csrf();
 // $conn dari auth.php → koneksi.php
 
 // Rate limit — 5 req / 60 detik

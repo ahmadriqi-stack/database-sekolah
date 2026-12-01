@@ -392,6 +392,7 @@ function get_flash() {
  */
 function redirect($url) {
     // Only allow internal URLs (relative paths or same host)
+    $url = str_replace(["\r", "\n"], '', (string)$url);
     $parsed = parse_url($url);
     if (isset($parsed['host'])) {
         $currentHost = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? '';
@@ -1052,6 +1053,9 @@ function apply_csp_headers() {
         . "form-action 'self'; "
         . "frame-ancestors 'self'";
     header("Content-Security-Policy: {$csp}");
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
 }
 
 /**
