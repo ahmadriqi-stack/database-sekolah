@@ -66,6 +66,7 @@ require_once __DIR__ . '/../../includes/header.php';
 .bio-table td:nth-child(2) { width:42%; font-weight:400; padding-right:8px; }
 .bio-table td:nth-child(2)::after { content: ':'; float:right; }
 .bio-table td:nth-child(3) { width:58%; }
+.bio-table .bio-subitem { padding-left:18px; }
 .bio-section td { padding-top:4px; font-weight:400 !important; background:transparent; }
 .bio-photo-row { display:flex; justify-content:center; margin-top:28px; min-height:113px; padding-right:140px; }
 .bio-photo { width:72px; height:96px; border:1px solid #999; display:flex; align-items:center; justify-content:center; text-align:center; font-size:9px; background:#fff; overflow:hidden; }
@@ -147,18 +148,20 @@ require_once __DIR__ . '/../../includes/header.php';
                 <tr><th>8</th><td>Alamat Peserta Didik</td><td><?= nl2br(e($selected['alamat'] ?: '-')) ?></td></tr>
                 <tr><th>9</th><td>Nomor Telepon Rumah</td><td><?= e($selected['no_hp'] ?: '-') ?></td></tr>
                 <tr><th>10</th><td>Sekolah Asal</td><td><?= e($selected['sekolah_asal'] ?: '-') ?></td></tr>
-                <tr><th>11</th><td>Diterima di sekolah ini</td><td><div>Di kelas : <?= e($selected['diterima_kelas'] ?: '-') ?></div><div>Pada tanggal : <?= $selected['tanggal_diterima'] ? e(format_tanggal($selected['tanggal_diterima'], 'd M Y')) : '-' ?></div></td></tr>
+                <tr><th>11</th><td>Diterima di sekolah ini</td><td></td></tr>
+                <tr><th></th><td class="bio-subitem">Di kelas</td><td><?= e($selected['diterima_kelas'] ?: '-') ?></td></tr>
+                <tr><th></th><td class="bio-subitem">Pada tanggal</td><td><?= $selected['tanggal_diterima'] ? e(format_tanggal($selected['tanggal_diterima'], 'd F Y')) : '-' ?></td></tr>
                 <tr class="bio-section"><th>12</th><td>Nama Orang Tua</td><td></td></tr>
-                <tr><th></th><td>a. Ayah</td><td><?= e(($selected['nama_ayah'] ?? '') ?: ($selected['nama_ortu'] ?? '-')) ?></td></tr>
-                <tr><th></th><td>b. Ibu</td><td><?= e($selected['nama_ibu'] ?? '-') ?></td></tr>
+                <tr><th></th><td class="bio-subitem">a. Ayah</td><td><?= e(($selected['nama_ayah'] ?? '') ?: ($selected['nama_ortu'] ?? '-')) ?></td></tr>
+                <tr><th></th><td class="bio-subitem">b. Ibu</td><td><?= e($selected['nama_ibu'] ?? '-') ?></td></tr>
                 <tr><th>13</th><td>Alamat Orangtua</td><td><?= nl2br(e(($selected['alamat_ortu'] ?? '') ?: ($selected['alamat'] ?? '-'))) ?></td></tr>
                 <tr><th>14</th><td>Nomor Telepon Rumah</td><td><?= e($selected['no_hp_ortu'] ?: '-') ?></td></tr>
                 <tr><th>15</th><td>Pekerjaan Orang Tua</td><td><div>a. Ayah : <?= e($selected['pekerjaan_ayah'] ?? '-') ?></div><div>b. Ibu : <?= e($selected['pekerjaan_ibu'] ?? '-') ?></div></td></tr>
             </table>
             <div class="bio-photo-row"><div class="bio-photo"><?php if (!empty($selected['foto'])): ?><img src="<?= e(base_url('/uploads/siswa/' . basename($selected['foto']))) ?>" alt="Pas foto siswa"><?php else: ?>Pas foto<br>3 x 4<?php endif; ?></div></div>
             <div class="bio-sign">
-                <?= e($sekolah['kota'] ?? '-') ?>, <?= date('d F Y') ?><br>
-                Kepala <?= e($sekolah['nama_sekolah'] ?? 'Sekolah') ?>
+                <?= e($sekolah['kota'] ?? 'Kota Bekasi') ?>, <?= date('d F Y') ?><br>
+                Kepala <?= e($sekolah['nama_sekolah'] ?? 'SMPIT Salsabila') ?>
                 <div class="name"><?= e($sekolah['kepala_sekolah'] ?? '-') ?></div>
                 NIP. <?= e($sekolah['nip_kepsek'] ?? '-') ?>
             </div>
