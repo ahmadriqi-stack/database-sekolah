@@ -337,6 +337,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // ─── Load Data ───
 $siswa_list = [];
+$siswa_ids_kelas = [];
 $nilai_map = [];
 $rapor_map = []; // siswa_id => rapor data
 if ($rombel_id) {
@@ -347,7 +348,10 @@ if ($rombel_id) {
     $rs->bind_param("i", $rombel_id);
     $rs->execute();
     $sr = $rs->get_result();
-    while ($s = $sr->fetch_assoc()) $siswa_list[] = $s;
+    while ($s = $sr->fetch_assoc()) {
+        $siswa_list[] = $s;
+        $siswa_ids_kelas[(int)$s['id']] = true;
+    }
     $rs->close();
 
     // Load all existing nilai
@@ -1765,6 +1769,7 @@ body::before {
 
                             foreach ($siswa_list as $s):
                                 $sw_id = intval($s['id']);
+                                if (!isset($siswa_ids_kelas[$sw_id])) continue;
                             ?>
                             <?php foreach ($subjects_all as $j):
                                 $cp_entry = $capaian_map[$sw_id][$j['id']]
