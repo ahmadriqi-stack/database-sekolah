@@ -64,21 +64,21 @@ require_once __DIR__ . '/../../includes/header.php';
 <style>
 .bio-hero { background: linear-gradient(135deg,#0f172a,#1d4ed8,#60a5fa); border-radius:20px; padding:1.5rem 1.8rem; color:#fff; margin-bottom:1rem; }
 .bio-card { border:1px solid #e5e7eb; border-radius:16px; box-shadow:0 4px 18px rgba(15,23,42,.06); }
-.bio-sheet { position:relative; background:#fff; border:0; padding:24px 42px; min-height:275mm; color:#111; font-family:Arial,sans-serif; }
-.bio-sheet-head { text-align:center; margin-bottom:22px; }
+.bio-sheet { position:relative; background:#fff; border:0; padding:30mm 24mm 18mm; min-height:275mm; color:#111; font-family:Arial,sans-serif; }
+.bio-sheet-head { text-align:center; margin-bottom:24px; }
 .bio-sheet-head .school-name, .bio-sheet-head .school-address, .bio-sheet-head p { display:none; }
-.bio-sheet-head h4 { margin:0; font-size:14px; font-weight:700; text-transform:uppercase; }
-.bio-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:10px; line-height:1.35; }
+.bio-sheet-head h4 { margin:0; font-size:16px; font-weight:700; text-transform:uppercase; }
+.bio-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; line-height:1.5; }
 .bio-table th, .bio-table td { border:0; padding:2px 0; vertical-align:top; }
-.bio-table th { width:30px; text-align:left; font-weight:400; }
-.bio-table td:nth-child(2) { width:42%; padding-right:8px; }
+.bio-table th { width:34px; text-align:left; font-weight:400; }
+.bio-table td:nth-child(2) { width:42%; padding-right:10px; }
 .bio-table td:nth-child(2)::after { content: ':'; float:right; }
 .bio-table .bio-subitem { padding-left:18px; }
 .bio-section td { padding-top:4px; }
-.bio-photo-row { display:grid; grid-template-columns:1fr 190px; align-items:start; margin-top:28px; min-height:113px; padding-right:8mm; }
-.bio-photo { width:72px; height:96px; justify-self:center; border:1px solid #999; display:flex; align-items:center; justify-content:center; text-align:center; font-size:9px; background:#fff; overflow:hidden; }
+.bio-photo-row { display:grid; grid-template-columns:1fr 190px; align-items:start; margin-top:30px; min-height:113px; padding-right:0; }
+.bio-photo { width:85px; height:113px; justify-self:center; border:1px solid #999; display:flex; align-items:center; justify-content:center; text-align:center; font-size:10px; background:#fff; overflow:hidden; }
 .bio-photo img { width:100%; height:100%; object-fit:cover; }
-.bio-sign { width:190px; justify-self:end; transform:translateY(-25px); text-align:left; font-size:10px; line-height:1.35; }
+.bio-sign { width:190px; justify-self:end; transform:none; text-align:left; font-size:12px; line-height:1.45; }
 .bio-sign .name { margin-top:58px; font-weight:700; text-decoration:underline; }
 @media print {
     @page { size:215mm 330mm; margin:12mm; }
