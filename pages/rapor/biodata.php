@@ -75,10 +75,10 @@ require_once __DIR__ . '/../../includes/header.php';
 .bio-table td:nth-child(2)::after { content: ':'; float:right; }
 .bio-table .bio-subitem { padding-left:18px; }
 .bio-section td { padding-top:4px; }
-.bio-photo-row { display:flex; align-items:flex-start; justify-content:flex-end; gap:18mm; margin-top:28px; min-height:113px; padding-right:8mm; }
-.bio-photo { width:72px; height:96px; border:1px solid #999; display:flex; align-items:center; justify-content:center; text-align:center; font-size:9px; background:#fff; overflow:hidden; flex:0 0 auto; }
+.bio-photo-row { display:grid; grid-template-columns:1fr 190px; align-items:start; margin-top:28px; min-height:113px; padding-right:8mm; }
+.bio-photo { width:72px; height:96px; justify-self:center; border:1px solid #999; display:flex; align-items:center; justify-content:center; text-align:center; font-size:9px; background:#fff; overflow:hidden; }
 .bio-photo img { width:100%; height:100%; object-fit:cover; }
-.bio-sign { width:190px; margin-right:0; text-align:left; font-size:10px; line-height:1.35; }
+.bio-sign { width:190px; justify-self:end; text-align:left; font-size:10px; line-height:1.35; }
 .bio-sign .name { margin-top:58px; font-weight:700; text-decoration:underline; }
 @media print {
     @page { size:215mm 330mm; margin:12mm; }
