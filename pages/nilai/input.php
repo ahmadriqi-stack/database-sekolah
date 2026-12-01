@@ -10,6 +10,9 @@ $ta_id = $ta_aktif['id'] ?? null;
 $is_admin = (get_user_role() === 'admin');
 $rombel_id = $_GET['kelas'] ?? '';
 $group_filter = $_GET['group'] ?? 'all'; // A, B, or all — default all agar muatan lokal ikut tampil
+$active_tab = $_GET['tab'] ?? 'siswa';
+$allowed_tabs = ['siswa', 'nilai', 'rapor', 'catatan', 'capaian'];
+if (!in_array($active_tab, $allowed_tabs, true)) $active_tab = 'siswa';
 
 // ekskul_text_to_json() & ekskul_json_to_text() ada di includes/helpers.php (dipakai juga
 // oleh api/simpan_nilai.php untuk menyimpan kokurikuler/ekskul/catatan).
@@ -1345,6 +1348,7 @@ body::before {
 <!-- ═══ Filter ═══ -->
 <div class="input-filter">
     <form method="GET" class="d-flex gap-2 align-items-center flex-wrap flex-grow-1">
+        <input type="hidden" name="tab" value="<?= e($active_tab) ?>">
         <label class="form-label mb-0 fw-semibold" style="font-size:0.75rem; color:#92400e;">
             <i class="bi bi-funnel me-1"></i>Pilih:
         </label>
@@ -1389,7 +1393,7 @@ body::before {
 
 <!-- Main Tabs -->
 <div class="main-tabs" id="mainTabs">
-    <a href="#" class="main-tab active" data-tab="siswa" onclick="switchTab('siswa', this); return false;">
+    <a href="#" class="main-tab <?= $active_tab === 'siswa' ? 'active' : '' ?>" data-tab="siswa" onclick="switchTab('siswa', this); return false;">
         <i class="bi bi-people me-1"></i>Daftar Siswa
     </a>
     <a href="#" class="main-tab" data-tab="nilai" onclick="switchTab('nilai', this); return false;">
