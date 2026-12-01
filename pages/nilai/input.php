@@ -343,7 +343,7 @@ if ($rombel_id) {
     $rombel_id = intval($rombel_id);
 
     // Siswa aktif
-    $rs = $conn->prepare("SELECT s.id, s.nama_lengkap, s.nis, r.tingkat FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.rombel_id=? AND s.status='aktif' ORDER BY s.nama_lengkap");
+    $rs = $conn->prepare("SELECT s.id, s.nama_lengkap, s.nis, r.tingkat FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.rombel_id=? AND s.status='aktif' ORDER BY s.nis+0, s.nama_lengkap");
     $rs->bind_param("i", $rombel_id);
     $rs->execute();
     $sr = $rs->get_result();

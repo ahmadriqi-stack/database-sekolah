@@ -89,6 +89,17 @@ if (!function_exists('callGemini')) {
 }
 
 if (!function_exists('callGroq')) {
+    /**
+     * Call Groq API (chat or transcription fallback).
+     *
+     * @param string $apiKey   Groq API key.
+     * @param array  $payload  Request payload.
+     * @param bool   $isTranscription Whether this is a transcription request.
+     * @param mixed  $fileData   File path or raw file data for transcription.
+     * @param string $fileName   Uploaded file name.
+     * @param string $mimeType   MIME type of the file.
+     * @return array|null API response or null on failure.
+     */
     function callGroq($apiKey, $payload, $isTranscription = false, $fileData = null, $fileName = 'audio.mp3', $mimeType = 'audio/mpeg') {
         if ($isTranscription && $fileData) {
             if (is_string($fileData) && is_file($fileData)) {
@@ -253,6 +264,17 @@ if (!function_exists('callGroq')) {
 }
 
 if (!function_exists('callOpenAI')) {
+    /**
+     * Call OpenAI API (chat or transcription).
+     *
+     * @param string $apiKey   OpenAI API key.
+     * @param array  $payload  Request payload.
+     * @param bool   $isTranscription Whether this is a transcription request.
+     * @param mixed  $fileData   File path or raw file data for transcription.
+     * @param string $fileName   Uploaded file name.
+     * @param string $mimeType   MIME type of the file.
+     * @return array|null API response or null on failure.
+     */
     function callOpenAI($apiKey, $payload, $isTranscription = false, $fileData = null, $fileName = 'audio.mp3', $mimeType = 'audio/mpeg') {
         if ($isTranscription && $fileData) {
             if (is_string($fileData) && is_file($fileData)) {
@@ -335,6 +357,13 @@ if (!function_exists('callOpenAI')) {
 }
 
 if (!function_exists('callTogether')) {
+    /**
+     * Call Together AI chat completions.
+     *
+     * @param string $apiKey  Together AI API key.
+     * @param array  $payload Request payload.
+     * @return array|null API response or null on failure.
+     */
     function callTogether($apiKey, $payload) {
         $ch = curl_init('https://api.together.xyz/v1/chat/completions');
         curl_setopt_array($ch, [
@@ -374,6 +403,15 @@ if (!function_exists('callTogether')) {
 }
 
 if (!function_exists('callDeepgram')) {
+    /**
+     * Call Deepgram transcription API.
+     *
+     * @param string $apiKey   Deepgram API key.
+     * @param mixed  $fileData File path or raw audio data.
+     * @param string $fileName Uploaded file name.
+     * @param string $mimeType MIME type of the audio.
+     * @return array|null Transcription result or null on failure.
+     */
     function callDeepgram($apiKey, $fileData, $fileName = 'audio.mp3', $mimeType = 'audio/mpeg') {
         $fp = null;
         if (is_string($fileData) && is_file($fileData)) {
@@ -461,6 +499,18 @@ if (!function_exists('callDeepgram')) {
 }
 
 if (!function_exists('callAI')) {
+    /**
+     * Dispatcher: route a request to the correct provider.
+     *
+     * @param string $provider   Provider key (gemini/groq/openai/together/deepgram).
+     * @param mixed  $conn       DB connection (for key lookup).
+     * @param array  $payload    Request payload.
+     * @param bool   $isTranscription Whether this is a transcription request.
+     * @param mixed  $fileData   File path or raw data for transcription.
+     * @param string $fileName   Uploaded file name.
+     * @param string $mimeType   MIME type of the file.
+     * @return array|null API response or null on failure.
+     */
     function callAI($provider, $conn, $payload, $isTranscription = false, $fileData = null, $fileName = 'audio.mp3', $mimeType = 'audio/mpeg') {
         $apiKeyMap = [
             'gemini' => 'gemini_api_key',

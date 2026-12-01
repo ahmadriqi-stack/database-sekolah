@@ -44,6 +44,55 @@ function lock_account($conn, $ip, $usernameHash, $lockoutTime) {
     $stmt->close();
 }
 
+/**
+ * Verifikasi kredensial. Return array user jika sukses, 'invalid' jika gagal,
+ * atau null jika input kosong.
+ */
+function verify_credentials($conn, $username, $password) {
+    if (empty($username) || empty($password)) return null;
+    $stmt = $conn->prepare("SELECT id, username, password, role, nama_lengkap, status FROM users WHERE username = ?");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->num_rows === 1 ? $result->fetch_assoc() : null;
+    $stmt->close();
+    if ($user && $user['status'] === 'aktif' && password_verify($password, $user['password'])) {
+        return $user;
+    }
+    return 'invalid';
+}
+
+/**
+ * Selesaikan login sukses: set session, update last_login, audit, WA, sinkron logo.
+ */
+function complete_login($conn, $user, $username) {
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $user['id'];
+    $_SESSION['user_username'] = $user['username'];
+    $_SESSION['user_role'] = $user['role'];
+    $_SESSION['user_nama'] = $user['nama_lengkap'];
+
+    $stmt2 = $conn->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
+    $stmt2->bind_param("i", $user['id']);
+    $stmt2->execute();
+    $stmt2->close();
+
+    audit_log($conn, 'LOGIN', 'User: ' . $username . ' (ID: ' . $user['id'] . ')');
+    wa_notify('LOGIN', "User: $username (ID: {$user['id']})");
+
+    // Sinkronkan logo sekolah sekali saat login sukses (bukan di GET)
+    try {
+        if (file_exists(__DIR__ . '/LOGO.png')) {
+            $ls = $conn->query("SELECT id, logo FROM sekolah LIMIT 1")->fetch_assoc();
+            if ($ls && ($ls['logo'] ?? '') !== 'LOGO.png') {
+                $conn->query("UPDATE sekolah SET logo = 'LOGO.png' WHERE id = " . intval($ls['id']));
+            }
+        }
+    } catch (Throwable $e) {}
+
+    redirect(base_url('/index.php'));
+}
+
 // Proses login
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
@@ -71,62 +120,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Counter sudah capai max tapi locked_until belum di-set
             lock_account($conn, $ip, $usernameHash, $lockoutTime);
             $error = "Terlalu banyak percobaan gagal. Silakan coba lagi dalam " . ceil($lockoutTime / 60) . " menit.";
-        } elseif (empty($username) || empty($password)) {
-            $error = 'Username dan password harus diisi!';
         } else {
-            $stmt = $conn->prepare("SELECT id, username, password, role, nama_lengkap, status FROM users WHERE username = ?");
-            $stmt->bind_param("s", $username);
-            $stmt->execute();
-            $result = $stmt->get_result();
-
-            if ($result->num_rows === 1) {
-                $user = $result->fetch_assoc();
-
-                if ($user['status'] !== 'aktif') {
-                    // Pesan generik sama dengan salah password — cegah user enumeration
-                    $error = 'Username atau password salah!';
-                } elseif (password_verify($password, $user['password'])) {
-                    // Login berhasil - reset percobaan
-                    reset_login_attempts($conn, $ip, $usernameHash);
-
-                    // Regenerate session ID untuk mencegah session fixation
-                    session_regenerate_id(true);
-
-                    $_SESSION['user_id'] = $user['id'];
-                    $_SESSION['user_username'] = $user['username'];
-                    $_SESSION['user_role'] = $user['role'];
-                    $_SESSION['user_nama'] = $user['nama_lengkap'];
-
-                    // Update last login
-                    $stmt2 = $conn->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
-                    $stmt2->bind_param("i", $user['id']);
-                    $stmt2->execute();
-                    $stmt2->close();
-
-                    // Audit log login
-                    audit_log($conn, 'LOGIN', 'User: ' . $username . ' (ID: ' . $user['id'] . ')');
-                    wa_notify('LOGIN', "User: $username (ID: {$user['id']})");
-
-                    // Sinkronkan logo sekolah sekali saat login sukses (bukan di GET)
-                    try {
-                        if (file_exists(__DIR__ . '/LOGO.png')) {
-                            $ls = $conn->query("SELECT id, logo FROM sekolah LIMIT 1")->fetch_assoc();
-                            if ($ls && ($ls['logo'] ?? '') !== 'LOGO.png') {
-                                $conn->query("UPDATE sekolah SET logo = 'LOGO.png' WHERE id = " . intval($ls['id']));
-                            }
-                        }
-                    } catch (Throwable $e) {}
-
-                    redirect(base_url('/index.php'));
-                } else {
-                    increment_login_attempts($conn, $ip, $usernameHash);
-                    $error = 'Username atau password salah!';
-                }
-            } else {
+            $user = verify_credentials($conn, $username, $password);
+            if (is_array($user)) {
+                reset_login_attempts($conn, $ip, $usernameHash);
+                complete_login($conn, $user, $username);
+            } elseif ($user === 'invalid') {
                 increment_login_attempts($conn, $ip, $usernameHash);
-                $error = 'Username atau password salah!'; // Pesan umum untuk mencegah user enumeration
+                $error = 'Username atau password salah!';
+            } else {
+                $error = 'Username dan password harus diisi!';
             }
-            $stmt->close();
         }
     } else {
         // Fallback: session-based rate limiting (jika tabel login_attempts belum ada)
@@ -139,58 +143,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($attempts['count'] >= $maxAttempts && (time() - $attempts['last_attempt']) < $lockoutTime) {
             $remainingTime = $lockoutTime - (time() - $attempts['last_attempt']);
             $error = "Terlalu banyak percobaan gagal. Silakan coba lagi dalam " . ceil($remainingTime / 60) . " menit.";
-        } elseif (empty($username) || empty($password)) {
-            $error = 'Username dan password harus diisi!';
         } else {
-            $stmt = $conn->prepare("SELECT id, username, password, role, nama_lengkap, status FROM users WHERE username = ?");
-            $stmt->bind_param("s", $username);
-            $stmt->execute();
-            $result = $stmt->get_result();
-
-            if ($result->num_rows === 1) {
-                $user = $result->fetch_assoc();
-
-                if ($user['status'] !== 'aktif') {
-                    // Pesan generik sama dengan salah password — cegah user enumeration
-                    $error = 'Username atau password salah!';
-                } elseif (password_verify($password, $user['password'])) {
-                    unset($_SESSION[$sessionKey]);
-                    session_regenerate_id(true);
-
-                    $_SESSION['user_id'] = $user['id'];
-                    $_SESSION['user_username'] = $user['username'];
-                    $_SESSION['user_role'] = $user['role'];
-                    $_SESSION['user_nama'] = $user['nama_lengkap'];
-
-                    // Sinkronkan logo ke DB sekali saat login sukses (bukan di GET)
-                    try {
-                        if (file_exists(__DIR__ . '/LOGO.png')) {
-                            $ls = $conn->query("SELECT id, logo FROM sekolah LIMIT 1")->fetch_assoc();
-                            if ($ls && ($ls['logo'] ?? '') !== 'LOGO.png') {
-                                $conn->query("UPDATE sekolah SET logo = 'LOGO.png' WHERE id = " . intval($ls['id']));
-                            }
-                        }
-                    } catch (Throwable $e) {}
-
-                    $stmt2 = $conn->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
-                    $stmt2->bind_param("i", $user['id']);
-                    $stmt2->execute();
-                    $stmt2->close();
-
-                    audit_log($conn, 'LOGIN', 'User: ' . $username . ' (ID: ' . $user['id'] . ')');
-                    wa_notify('LOGIN', "User: $username (ID: {$user['id']})");
-                    redirect(base_url('/index.php'));
-                } else {
-                    $attempts['count']++;
-                    $attempts['last_attempt'] = time();
-                    $error = 'Username atau password salah!';
-                }
-            } else {
+            $user = verify_credentials($conn, $username, $password);
+            if (is_array($user)) {
+                unset($_SESSION[$sessionKey]);
+                complete_login($conn, $user, $username);
+            } elseif ($user === 'invalid') {
                 $attempts['count']++;
                 $attempts['last_attempt'] = time();
                 $error = 'Username atau password salah!';
+            } else {
+                $error = 'Username dan password harus diisi!';
             }
-            $stmt->close();
         }
     }
 }
