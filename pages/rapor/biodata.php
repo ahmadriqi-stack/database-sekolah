@@ -83,11 +83,7 @@ require_once __DIR__ . '/../../includes/header.php';
 }
 </style>
 
-<div class="bio-hero d-flex justify-content-between align-items-center gap-3">
-    <div>
-        <h4 class="mb-1"><i class="bi bi-person-vcard me-2"></i>Biodata Siswa</h4>
-        <div class="opacity-75">Data peserta didik untuk kebutuhan rapor</div>
-    </div>
+<div class="bio-hero d-flex justify-content-end align-items-center gap-3">
     <?php if ($selected): ?>
     <button type="button" class="btn btn-light no-print" onclick="window.print()"><i class="bi bi-printer me-1"></i>Cetak</button>
     <?php endif; ?>
@@ -162,7 +158,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 <tr><th></th><td class="bio-subitem">b. Ibu</td><td><?= e($selected['nama_ibu'] ?? '-') ?></td></tr>
                 <tr><th>13</th><td>Alamat Orangtua</td><td><?= nl2br(e(($selected['alamat_ortu'] ?? '') ?: ($selected['alamat'] ?? '-'))) ?></td></tr>
                 <tr><th>14</th><td>Nomor Telepon Rumah</td><td><?= e($selected['no_hp_ortu'] ?: '-') ?></td></tr>
-                <tr><th>15</th><td>Pekerjaan Orang Tua</td><td><div>a. Ayah : <?= e($selected['pekerjaan_ayah'] ?? '-') ?></div><div>b. Ibu : <?= e($selected['pekerjaan_ibu'] ?? '-') ?></div></td></tr>
+                <tr><th>15</th><td>Pekerjaan Orang Tua</td><td><div>a. Ayah : <?= e(trim((string)($selected['pekerjaan_ayah'] ?? '')) ?: '-') ?></div><div>b. Ibu : <?= e(trim((string)($selected['pekerjaan_ibu'] ?? '')) ?: '-') ?></div></td></tr>
             </table>
             <div class="bio-photo-row"><div class="bio-photo"><?php if (!empty($selected['foto'])): ?><img src="<?= e(base_url('/uploads/siswa/' . basename($selected['foto']))) ?>" alt="Pas foto siswa"><?php else: ?>Pas foto<br>3 x 4<?php endif; ?></div></div>
             <div class="bio-sign">
