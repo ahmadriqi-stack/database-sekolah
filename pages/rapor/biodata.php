@@ -60,12 +60,11 @@ require_once __DIR__ . '/../../includes/header.php';
 .bio-sheet-head { text-align:center; margin-bottom:22px; }
 .bio-sheet-head .school-name, .bio-sheet-head .school-address, .bio-sheet-head p { display:none; }
 .bio-sheet-head h4 { margin:0; font-size:14px; font-weight:700; text-transform:uppercase; }
-.bio-table { width:100%; border-collapse:collapse; font-size:10px; line-height:1.35; }
+.bio-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:10px; line-height:1.35; }
 .bio-table th, .bio-table td { border:0; padding:2px 0; vertical-align:top; }
-.bio-table th { width:28px; text-align:left; font-weight:400; }
+.bio-table th { width:30px; text-align:left; font-weight:400; }
 .bio-table td:nth-child(2) { width:42%; font-weight:400; padding-right:8px; }
-.bio-table td:nth-child(2)::after { content: ':'; float:right; }
-.bio-table td:nth-child(3) { width:58%; }
+.bio-table td:nth-child(3) { width:auto; }
 .bio-table .bio-subitem { padding-left:18px; }
 .bio-section td { padding-top:4px; font-weight:400 !important; background:transparent; }
 .bio-photo-row { display:flex; justify-content:center; margin-top:28px; min-height:113px; padding-right:140px; }
