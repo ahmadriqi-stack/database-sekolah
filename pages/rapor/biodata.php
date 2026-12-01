@@ -50,6 +50,14 @@ while ($row = $siswa_list->fetch_assoc()) {
 }
 $siswa_list->data_seek(0);
 
+$nama_ayah_tampil = trim((string)($selected['nama_ayah'] ?? ''));
+$nama_ibu_tampil = trim((string)($selected['nama_ibu'] ?? ''));
+if ($nama_ayah_tampil === '' && $nama_ibu_tampil === '' && !empty($selected['nama_ortu'])) {
+    $nama_ortu_parts = array_map('trim', explode('/', (string)$selected['nama_ortu'], 2));
+    $nama_ayah_tampil = $nama_ortu_parts[0] ?? '';
+    $nama_ibu_tampil = $nama_ortu_parts[1] ?? '';
+}
+
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 
@@ -154,8 +162,8 @@ require_once __DIR__ . '/../../includes/header.php';
                 <tr><th></th><td class="bio-subitem">Di kelas</td><td><?= e($selected['diterima_kelas'] ?: '-') ?></td></tr>
                 <tr><th></th><td class="bio-subitem">Pada tanggal</td><td><?= $selected['tanggal_diterima'] ? e(format_tanggal($selected['tanggal_diterima'], 'd F Y')) : '-' ?></td></tr>
                 <tr class="bio-section"><th>12</th><td>Nama Orang Tua</td><td></td></tr>
-                <tr><th></th><td class="bio-subitem">a. Ayah</td><td><?= e(($selected['nama_ayah'] ?? '') ?: ($selected['nama_ortu'] ?? '-')) ?></td></tr>
-                <tr><th></th><td class="bio-subitem">b. Ibu</td><td><?= e($selected['nama_ibu'] ?? '-') ?></td></tr>
+                <tr><th></th><td class="bio-subitem">a. Ayah</td><td><?= e($nama_ayah_tampil ?: '-') ?></td></tr>
+                <tr><th></th><td class="bio-subitem">b. Ibu</td><td><?= e($nama_ibu_tampil ?: '-') ?></td></tr>
                 <tr><th>13</th><td>Alamat Orangtua</td><td><?= nl2br(e(($selected['alamat_ortu'] ?? '') ?: ($selected['alamat'] ?? '-'))) ?></td></tr>
                 <tr><th>14</th><td>Nomor Telepon Rumah</td><td><?= e($selected['no_hp_ortu'] ?: '-') ?></td></tr>
             </table>
