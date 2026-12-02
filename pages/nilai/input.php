@@ -280,7 +280,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     set_flash('success', "Berhasil menyimpan $saved data nilai, $saved_cp capaian, $saved_rapor data rapor"
         . ($saved_absensi ? ", & ketidakhadiran $saved_absensi siswa" : '') . "!");
-    redirect(base_url("/pages/nilai/input.php?kelas=$rombel_post&group=$group_filter"));
+    redirect(base_url("/pages/nilai/input.php?kelas=$rombel_post&group=$group_filter&tab=" . ($active_tab ?: 'nilai')));
 }
 
 // ─── Hapus Nilai per Siswa + Mapel ───
@@ -330,7 +330,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['hapus_nilai_siswa'] ?? '')
     } else {
         set_flash('info', 'Tidak ada nilai yang dihapus (mungkin belum ada nilai untuk mapel tersebut).');
     }
-    redirect(base_url("/pages/nilai/input.php?kelas=$rombel_post&group=$group_filter"));
+    redirect(base_url("/pages/nilai/input.php?kelas=$rombel_post&group=$group_filter&tab=" . ($active_tab ?: 'nilai')));
     exit;
 }
 
