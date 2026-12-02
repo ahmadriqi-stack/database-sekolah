@@ -261,7 +261,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapor — <?= htmlspecialchars($siswa['nama_lengkap']) ?></title>
+    <title>Rapor — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
         @page { size: legal; margin: 12mm 15mm; } /* Legal 8.5×14in = 215.9×355.6mm */
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -337,7 +337,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
     <table class="id-table">
         <tr>
             <td class="lbl">Nama Peserta Didik</td><td>:</td>
-            <td style="width:42%; font-weight:700;"><?= htmlspecialchars($siswa['nama_lengkap']) ?></td>
+            <td style="width:42%; font-weight:700;"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></td>
             <td class="lbl">Kelas</td><td>:</td>
             <td><?= htmlspecialchars($siswa['nama_kelas']) ?></td>
         </tr>
@@ -412,7 +412,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
 
     <!-- Footer nama siswa -->
     <div class="rapor-footer">
-        <?= htmlspecialchars($siswa['nama_lengkap']) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?>
+        <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?>
     </div>
 
     <!-- ═══ KOKURIKULER — deskripsi gabungan ═══ -->
