@@ -23,39 +23,24 @@ $eks_rs = $conn->query("SELECT id, nama FROM ekskul WHERE is_aktif=1 ORDER BY na
 if ($eks_rs) {
     while ($ek = $eks_rs->fetch_assoc()) $ekskul_master[] = $ek['nama'];
 }
-if ($is_admin) {
-    $rombels = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas");
-} else {
-    $my_guru_id = get_current_guru_id();
-    $stmt_rb = $conn->prepare("SELECT id, nama_kelas, tingkat FROM rombel WHERE wali_kelas_id=? ORDER BY tingkat, nama_kelas");
-    $stmt_rb->bind_param("i", $my_guru_id);
-    $stmt_rb->execute();
-    $rombels = $stmt_rb->get_result();
-}
+// Ambil rombel & jabatan list — semua guru dapat menginput semua kelas
+$rombels = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas");
 $jabatans_a = $conn->query("SELECT id, kode, nama_jabatan, jenis FROM jabatan WHERE jenis != 'mulok' AND kode != '001' ORDER BY urutan ASC, id ASC");
 $jabatans_b = $conn->query("SELECT id, kode, nama_jabatan, jenis FROM jabatan WHERE jenis = 'mulok' ORDER BY urutan ASC, id ASC");
 $all_jabatans = $conn->query("SELECT id, kode, nama_jabatan, jenis, tingkat FROM jabatan WHERE kode != '001' ORDER BY urutan ASC, id ASC");
 
-// Privilege GET: non-admin hanya boleh buka rombel miliknya
+// Privilege GET: hanya admin dan guru yang boleh buka halaman ini
 $rombel_sel = intval($rombel_id);
-if (!$is_admin && $rombel_sel > 0 && !is_wali_kelas($conn, $rombel_sel)) {
-    set_flash('danger', 'Akses ditolak — Anda bukan wali kelas rombel ini.');
-    redirect(base_url('/pages/nilai/input.php'));
-    exit;
-}
 
 // ─── Simpan Semua Data ───
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $rombel_post = intval($_POST['rombel_id'] ?? 0);
-
-    // Privilege: hanya admin atau wali kelas rombel yang boleh menulis nilai/rapor
-    if (!$is_admin && !is_wali_kelas($conn, $rombel_post)) {
-        set_flash('danger', 'Akses ditolak — Anda bukan wali kelas rombel ini.');
+    if ($rombel_post <= 0) {
+        set_flash('danger', 'Kelas tidak valid.');
         redirect(base_url('/pages/nilai/input.php'));
         exit;
     }
-
     $saved = 0;
 
     // 1) Simpan Nilai per siswa
