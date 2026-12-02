@@ -9,21 +9,6 @@ if (!$id) redirect(base_url('/pages/guru/index.php'));
 
 $role = get_user_role();
 $is_admin = ($role === 'admin');
-if (!$is_admin) {
-    // Guru hanya boleh edit profil sendiri (referensi_id = user_id login)
-    $own_guru_id = 0;
-    $stmt_u = $conn->prepare("SELECT referensi_id FROM users WHERE id=? AND role='guru'");
-    $stmt_u->bind_param("i", $_SESSION['user_id']);
-    $stmt_u->execute();
-    $urow = $stmt_u->get_result()->fetch_assoc();
-    $stmt_u->close();
-    $own_guru_id = intval($urow['referensi_id'] ?? 0);
-    if ($id !== $own_guru_id) {
-        set_flash('danger', 'Anda hanya dapat mengubah data diri sendiri.');
-        redirect(base_url('/pages/guru/index.php'));
-        exit;
-    }
-}
 
 $stmt_g = $conn->prepare("SELECT * FROM guru WHERE id=?");
 $stmt_g->bind_param("i", $id);

@@ -410,9 +410,7 @@ $avatarColors = [
                     <td>
                         <div class="guru-aksi">
                             <a href="detail.php?id=<?= $row['id'] ?>" class="btn btn-outline-info" title="Detail"><i class="bi bi-eye"></i></a>
-                            <?php if ($is_admin || (int)$row['id'] === $my_guru_id): ?>
                             <a href="edit.php?id=<?= $row['id'] ?>" class="btn btn-outline-warning" title="Ubah"><i class="bi bi-pencil"></i></a>
-                            <?php endif; ?>
                             <?php if ($is_admin): ?>
                             <form method="POST" action="aktifkan.php" style="display:inline;" onsubmit="return confirm('<?= $row['status'] == 'aktif' ? 'Nonaktifkan' : 'Aktifkan' ?> guru <?= e($row['nama_lengkap']) ?>?')">
                                 <?= csrf_field() ?>
