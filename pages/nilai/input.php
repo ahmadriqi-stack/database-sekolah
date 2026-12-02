@@ -1368,25 +1368,8 @@ body::before {
             <a href="<?= base_url('/pages/rapor/cetak_massal.php?kelas=' . $rombel_id) ?>" class="btn btn-success btn-sm ms-auto fw-bold px-3" style="border-radius:12px;" target="_blank">
                 <i class="bi bi-printer-fill me-1"></i> Cetak Rapor Kelas (<?= e($kelas_nama) ?>)
             </a>
-            <?php if ($is_admin || is_wali_kelas($conn, intval($rombel_id))): ?>
-            <button type="button" class="btn btn-sm fw-bold px-3"
-                    style="border-radius:12px; background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; border:none;"
-                    title="Hapus semua nilai, rapor, capaian, & ketidakhadiran kelas ini (tahun ajaran aktif)"
-                    data-confirm="Yakin HAPUS SEMUA nilai, rapor, capaian pembelajaran, & ketidakhadiran untuk kelas <?= e(addslashes($kelas_nama)) ?> tahun ajaran aktif? Tindakan ini tidak bisa dibatalkan."
-                    data-fn="confirmHapusSemua">
-                <i class="bi bi-trash3-fill me-1"></i> Hapus Semua Nilai
-            </button>
-            <?php endif; ?>
         <?php endif; ?>
     </form>
-
-    <?php if ($rombel_id && ($is_admin || is_wali_kelas($conn, intval($rombel_id)))): ?>
-    <form method="POST" id="formHapusSemua" style="display:none;">
-        <?= csrf_field() ?>
-        <input type="hidden" name="hapus_semua" value="1">
-        <input type="hidden" name="rombel_id" value="<?= intval($rombel_id) ?>">
-    </form>
-    <?php endif; ?>
 </div>
 
 <?php if ($rombel_id && count($siswa_list) > 0): ?>
@@ -1731,6 +1714,36 @@ body::before {
                     <small style="font-weight:400; color:#94a3b8; font-size:0.7rem;">— Tiap siswa punya capaian sendiri per mapel</small>
                 </div>
 
+                <?php
+                $all_jabatans->data_seek(0);
+                $subjects_all = [];
+                while ($j = $all_jabatans->fetch_assoc()) {
+                    if (!jabatan_tingkat_match($j['tingkat'] ?? 0, $tingkat_kelas)) continue;
+                    $subjects_all[] = $j;
+                }
+                ?>
+                <div class="d-flex gap-2 mb-3 flex-wrap align-items-center" id="cpFilterBar" style="background:linear-gradient(135deg,#fff7ed,#fffbeb); border:1.5px solid #fde68a; border-radius:14px; padding:0.8rem 1.1rem;">
+                    <label class="form-label mb-0 fw-bold" style="font-size:0.74rem; color:#92400e;">
+                        <i class="bi bi-funnel me-1"></i>Filter:
+                    </label>
+                    <select id="cpMapelFilter" class="form-select" style="width:auto; min-width:200px; font-size:0.78rem; font-weight:600; border-radius:10px; border:2px solid #fde68a;">
+                        <option value="">-- Semua Mapel --</option>
+                        <?php foreach ($subjects_all as $j): ?>
+                        <option value="<?= $j['id'] ?>"><?= e($j['nama_jabatan']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <select id="cpSiswaFilter" class="form-select" style="width:auto; min-width:200px; font-size:0.78rem; font-weight:600; border-radius:10px; border:2px solid #fde68a;">
+                        <option value="">-- Semua Siswa --</option>
+                        <?php foreach ($siswa_list as $s): ?>
+                        <option value="<?= (int)$s['id'] ?>"><?= e($s['nama_lengkap']) ?> (<?= e($s['nis'] ?? '') ?>)</option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="button" class="btn btn-sm" id="cpResetFilter"
+                            style="border-radius:10px; font-size:0.72rem; font-weight:600; padding:0.4rem 0.9rem; background:#fff; color:#92400e; border:1.5px solid #fde68a;">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                    </button>
+                    <span id="cpFilterInfo" style="font-size:0.7rem; color:#a16207; font-weight:600;"></span>
+                </div>
                 <div class="d-flex gap-2 mb-3 flex-wrap">
                     <button type="button" class="btn btn-sm" onclick="generateCapaianForSiswa(null)" id="btnGenerateAll"
                             style="border-radius:10px; font-size:0.76rem; font-weight:600; padding:0.4rem 1rem;
@@ -1764,13 +1777,6 @@ body::before {
                         <tbody>
                             <?php
                             $cp_no = 1;
-                            $all_jabatans->data_seek(0);
-                            $subjects_all = [];
-                            while ($j = $all_jabatans->fetch_assoc()) {
-                                if (!jabatan_tingkat_match($j['tingkat'] ?? 0, $tingkat_kelas)) continue;
-                                $subjects_all[] = $j;
-                            }
-
                             foreach ($siswa_list as $s):
                                 $sw_id = intval($s['id']);
                                 if (!isset($siswa_ids_kelas[$sw_id])) continue;
@@ -1784,7 +1790,7 @@ body::before {
                                 $cp_ket_belum = $cp_entry['keterangan_belum'] ?? '';
                                 $cellId = $sw_id . '_' . $j['id'];
                             ?>
-                            <tr id="cp_row_<?= $cellId ?>">
+                            <tr id="cp_row_<?= $cellId ?>" class="cp-row" data-mapel="<?= $j['id'] ?>" data-siswa="<?= $sw_id ?>">
                                 <td style="text-align:center; font-weight:600; color:#94a3b8;"><?= $cp_no++ ?></td>
                                 <td style="font-weight:600; color:#0f172a; white-space:nowrap;">
                                     <?= e($s['nama_lengkap']) ?>
@@ -1880,12 +1886,8 @@ const API_SIMPAN = '<?= base_url("/api/simpan_nilai.php") ?>';
 const CP_FASE = '<?= e($fase ?? "E") ?>';
 const CP_KELAS = '<?= intval($siswa_list[0]["tingkat"] ?? 8) ?>';
 
-// Konfirmasi hapus semua nilai — submit form tersembunyi formHapusSemua
-function confirmHapusSemua() {
-    var f = document.getElementById('formHapusSemua');
-    if (f) f.submit();
-    else alert('Form hapus tidak ditemukan. Muat ulang halaman.');
-}
+// Konfirmasi hapus semua nilai — dihapus dari UI (fungsi tidak dipakai lagi)
+function confirmHapusSemua() { alert('Fitur Hapus Semua Nilai sudah dihapus dari halaman ini.'); }
 
 let currentTab = 'siswa';
 let currentGroup = '<?= e($group_filter) ?>';
@@ -2500,6 +2502,51 @@ function copyCapaianFromFirst() {
 
     showToast('✓ ' + copied + ' capaian disalin dari siswa pertama', 'success', 3000);
 }
+
+// ─── Filter Capaian per Mapel / per Siswa ───
+(function () {
+    const mapelSel = document.getElementById('cpMapelFilter');
+    const siswaSel = document.getElementById('cpSiswaFilter');
+    const resetBtn = document.getElementById('cpResetFilter');
+    const infoEl = document.getElementById('cpFilterInfo');
+    if (!mapelSel || !siswaSel) return;
+
+    function applyFilter() {
+        const mapel = mapelSel.value;
+        const siswa = siswaSel.value;
+        const rows = document.querySelectorAll('#tab-capaian .cp-row');
+        let visible = 0;
+        rows.forEach(r => {
+            const okM = !mapel || r.dataset.mapel === mapel;
+            const okS = !siswa || r.dataset.siswa === siswa;
+            r.style.display = (okM && okS) ? '' : 'none';
+            if (okM && okS) visible++;
+        });
+        // Renumber kolom No
+        let no = 1;
+        rows.forEach(r => {
+            if (r.style.display === 'none') return;
+            const td = r.querySelector('td:first-child');
+            if (td) td.textContent = no++;
+        });
+        if (infoEl) {
+            const parts = [];
+            if (mapel) parts.push(mapelSel.options[mapelSel.selectedIndex].text);
+            if (siswa) parts.push(siswaSel.options[siswaSel.selectedIndex].text);
+            infoEl.textContent = parts.length ? '· ' + visible + ' baris (' + parts.join(' · ') + ')' : '· ' + visible + ' baris total';
+        }
+    }
+
+    mapelSel.addEventListener('change', applyFilter);
+    siswaSel.addEventListener('change', applyFilter);
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+        mapelSel.value = '';
+        siswaSel.value = '';
+        applyFilter();
+    });
+
+    applyFilter();
+})();
 </script>
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>
