@@ -65,31 +65,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach ($subjects as $jabatan_id => $val) {
             $jabatan_id = intval($jabatan_id);
             $val = floatval($val);
-            if ($val <= 0 || $val > 100) continue;
 
-            if ($val >= 90) $pred = 'A';
-            elseif ($val >= 80) $pred = 'B';
-            elseif ($val >= 70) $pred = 'C';
-            elseif ($val >= 60) $pred = 'D';
-            else $pred = 'E';
-
+            // Cek apakah nilai sudah ada (boleh diupdate dengan nilai apa pun valid)
             $cek = $conn->prepare("SELECT id FROM nilai WHERE siswa_id=? AND jabatan_id=? AND rombel_id=? AND tahun_ajaran_id=?");
             $cek->bind_param("iiii", $siswa_id, $jabatan_id, $rombel_post, $ta_id);
             $cek->execute();
             $cr = $cek->get_result();
-            if ($cr->num_rows > 0) {
-                $id = $cr->fetch_assoc()['id'];
-                $cek->close();
+            $existing_id = ($cr->num_rows > 0) ? $cr->fetch_assoc()['id'] : null;
+            $cek->close();
+
+            if ($existing_id !== null) {
+                // Update nilai yang sudah ada — terima nilai valid (1–100)
+                if ($val < 1 || $val > 100) continue;
+                if ($val >= 90) $pred = 'A';
+                elseif ($val >= 80) $pred = 'B';
+                elseif ($val >= 70) $pred = 'C';
+                elseif ($val >= 60) $pred = 'D';
+                else $pred = 'E';
                 $stmt = $conn->prepare("UPDATE nilai SET tugas=0, uts=0, uas=?, nilai_akhir=?, predikat=?, tahun_ajaran_id=? WHERE id=?");
-                $stmt->bind_param("ddsii", $val, $val, $pred, $ta_id, $id);
+                $stmt->bind_param("ddsii", $val, $val, $pred, $ta_id, $existing_id);
+                $stmt->execute();
+                $stmt->close();
+                $saved++;
             } else {
-                $cek->close();
+                // Insert nilai baru — wajib 1–100
+                if ($val < 1 || $val > 100) continue;
+                if ($val >= 90) $pred = 'A';
+                elseif ($val >= 80) $pred = 'B';
+                elseif ($val >= 70) $pred = 'C';
+                elseif ($val >= 60) $pred = 'D';
+                else $pred = 'E';
                 $stmt = $conn->prepare("INSERT INTO nilai (siswa_id, jabatan_id, rombel_id, tugas, uts, uas, nilai_akhir, predikat, tahun_ajaran_id) VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?)");
                 $stmt->bind_param("iiiddsi", $siswa_id, $jabatan_id, $rombel_post, $val, $val, $pred, $ta_id);
+                $stmt->execute();
+                $stmt->close();
+                $saved++;
             }
-            $stmt->execute();
-            $stmt->close();
-            $saved++;
         }
     }
 
