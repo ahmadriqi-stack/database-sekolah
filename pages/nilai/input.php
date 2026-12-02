@@ -316,6 +316,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['hapus_nilai_siswa'] ?? '')
         redirect(base_url('/pages/nilai/input.php'));
         exit;
     }
+    if (!$ta_id) {
+        error_log("hapus_nilai_siswa: ta_id NULL — tahun ajaran aktif tidak ada");
+        set_flash('danger', 'Tahun ajaran aktif tidak ditemukan.');
+        redirect(base_url("/pages/nilai/input.php?kelas=$rombel_post"));
+        exit;
+    }
     // Pastikan siswa memang anggota rombel ini
     $chk = $conn->prepare("SELECT id FROM siswa WHERE id=? AND rombel_id=? AND status='aktif'");
     $chk->bind_param("ii", $siswa_post, $rombel_post);
@@ -334,6 +340,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['hapus_nilai_siswa'] ?? '')
     $del->execute();
     $deleted = $del->affected_rows;
     $del->close();
+    error_log("hapus_nilai_siswa: siswa=$siswa_post mapel=$jabatan_post rombel=$rombel_post ta=$ta_id deleted=$deleted");
 
     if ($deleted > 0) {
         wa_notify('HAPUS_NILAI_SISWA', "Hapus nilai siswa $siswa_post mapel $jabatan_post rombel $rombel_post TA $ta_id");
@@ -1518,7 +1525,6 @@ body::before {
                             ?>
                                 <th class="grade-cell" title="<?= e($j['nama_jabatan']) ?>"><?= e($labelHdr) ?></th>
                             <?php endforeach; ?>
-                            <th style="width:90px; text-align:center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1539,6 +1545,12 @@ body::before {
                                            placeholder="–"
                                            class="<?= $val !== '' ? 'filled' : '' ?>"
                                            oninput="onGradeInput(this)">
+                                    <button type="button" class="btn btn-sm btn-outline-danger btn-hapus-satu"
+                                            style="font-size:0.62rem; padding:1px 6px; margin-left:4px; border-radius:6px;"
+                                            title="Hapus nilai ini"
+                                            onclick="hapusNilaiSatu(<?= (int)$s['id'] ?>, <?= (int)$j['id'] ?>, this)">
+                                        ✕
+                                    </button>
                                 </td>
                             <?php endforeach; ?>
                             <td class="grade-cell" style="text-align:center;">
@@ -1924,6 +1936,20 @@ body::before {
 </div>
 
 <script>
+function hapusNilaiSatu(siswaId, jabatanId, btn) {
+    if (!confirm('Hapus nilai siswa ini pada mapel ini?')) return;
+    btn.disabled = true;
+    var formData = new FormData();
+    formData.append('hapus_nilai_siswa', '1');
+    formData.append('csrf_token', document.querySelector('input[name="csrf_token"]')?.value || '');
+    formData.append('rombel_id', <?= (int)$rombel_id ?>);
+    formData.append('siswa_id', siswaId);
+    formData.append('jabatan_id', jabatanId);
+    fetch(window.location.href, {method: 'POST', body: formData})
+        .then(function () { location.reload(); })
+        .catch(function () { alert('Gagal menghapus nilai. Coba lagi.'); btn.disabled = false; });
+}
+
 function openHapusNilaiSiswa(siswaId, btn) {
     var sel = document.getElementById('hapusJabatanSelect');
     if (sel) sel.value = '';
