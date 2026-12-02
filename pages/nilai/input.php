@@ -1546,7 +1546,7 @@ body::before {
                                            class="<?= $val !== '' ? 'filled' : '' ?>"
                                            oninput="onGradeInput(this)">
                                     <button type="button" class="btn btn-sm btn-outline-danger btn-hapus-satu"
-                                            style="font-size:0.62rem; padding:1px 6px; margin-left:4px; border-radius:6px;"
+                                            style="font-size:0.62rem; padding:1px 6px; margin-left:4px; border-radius:6px; <?= $val === '' ? 'display:none;' : '' ?>"
                                             title="Hapus nilai ini"
                                             onclick="hapusNilaiSatu(<?= (int)$s['id'] ?>, <?= (int)$j['id'] ?>, this)">
                                         ✕
@@ -1945,9 +1945,19 @@ function hapusNilaiSatu(siswaId, jabatanId, btn) {
     formData.append('rombel_id', <?= (int)$rombel_id ?>);
     formData.append('siswa_id', siswaId);
     formData.append('jabatan_id', jabatanId);
-    fetch(window.location.href, {method: 'POST', body: formData})
-        .then(function () { location.reload(); })
-        .catch(function () { alert('Gagal menghapus nilai. Coba lagi.'); btn.disabled = false; });
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = window.location.href;
+    for (var k in formData) {
+        if (!formData.hasOwnProperty(k)) continue;
+        var i = document.createElement('input');
+        i.type = 'hidden';
+        i.name = k;
+        i.value = formData.get(k);
+        form.appendChild(i);
+    }
+    document.body.appendChild(form);
+    form.submit();
 }
 
 function openHapusNilaiSiswa(siswaId, btn) {
