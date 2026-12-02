@@ -283,6 +283,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(base_url("/pages/nilai/input.php?kelas=$rombel_post&group=$group_filter"));
 }
 
+// ─── Hapus Nilai per Siswa + Mapel ───
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['hapus_nilai_siswa'] ?? '') === '1') {
+    check_csrf();
+    if (!check_rate_limit('hapus_nilai_siswa', 20, 60)) {
+        set_flash('danger', 'Terlalu banyak permintaan. Coba lagi sebentar.');
+        redirect(base_url("/pages/nilai/input.php?kelas=" . intval($_POST['rombel_id'] ?? 0)));
+        exit;
+    }
+    $rombel_post = intval($_POST['rombel_id'] ?? 0);
+    $siswa_post = intval($_POST['siswa_id'] ?? 0);
+    $jabatan_post = intval($_POST['jabatan_id'] ?? 0);
+    if ($rombel_post <= 0 || $siswa_post <= 0 || $jabatan_post <= 0) {
+        set_flash('danger', 'Data tidak valid.');
+        redirect(base_url('/pages/nilai/input.php'));
+        exit;
+    }
+    // Privilege: hanya admin atau wali kelas rombel ini
+    if (!$is_admin && !is_wali_kelas($conn, $rombel_post)) {
+        set_flash('danger', 'Akses ditolak — Anda bukan wali kelas rombel ini.');
+        redirect(base_url('/pages/nilai/input.php'));
+        exit;
+    }
+    // Pastikan siswa memang anggota rombel ini
+    $chk = $conn->prepare("SELECT id FROM siswa WHERE id=? AND rombel_id=? AND status='aktif'");
+    $chk->bind_param("ii", $siswa_post, $rombel_post);
+    $chk->execute();
+    $chk->store_result();
+    $ok_siswa = $chk->num_rows > 0;
+    $chk->close();
+    if (!$ok_siswa) {
+        set_flash('danger', 'Siswa tidak ditemukan di kelas ini.');
+        redirect(base_url("/pages/nilai/input.php?kelas=$rombel_post"));
+        exit;
+    }
+
+    $del = $conn->prepare("DELETE FROM nilai WHERE siswa_id=? AND jabatan_id=? AND rombel_id=? AND tahun_ajaran_id=?");
+    $del->bind_param("iiii", $siswa_post, $jabatan_post, $rombel_post, $ta_id);
+    $del->execute();
+    $deleted = $del->affected_rows;
+    $del->close();
+
+    if ($deleted > 0) {
+        wa_notify('HAPUS_NILAI_SISWA', "Hapus nilai siswa $siswa_post mapel $jabatan_post rombel $rombel_post TA $ta_id");
+        set_flash('success', "Nilai berhasil dihapus untuk siswa ini pada mapel terpilih.");
+    } else {
+        set_flash('info', 'Tidak ada nilai yang dihapus (mungkin belum ada nilai untuk mapel tersebut).');
+    }
+    redirect(base_url("/pages/nilai/input.php?kelas=$rombel_post&group=$group_filter"));
+    exit;
+}
+
 // ─── Load Data ───
 $siswa_list = [];
 $siswa_ids_kelas = [];
@@ -1368,6 +1419,7 @@ body::before {
                             <th style="min-width:200px; text-align:left;">Nama Lengkap</th>
                             <th style="width:100px;">Kelas</th>
                             <th style="width:130px; text-align:center;">Cetak Rapor</th>
+                            <th style="width:90px; text-align:center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1382,6 +1434,14 @@ body::before {
                                 <a href="<?= base_url('/pages/rapor/cetak.php?id=' . $s['id']) ?>" class="btn btn-sm btn-success py-1 px-2 fw-semibold" style="font-size:0.75rem; border-radius:8px;" target="_blank" title="Cetak Rapor Siswa">
                                     <i class="bi bi-printer me-1"></i>Cetak Rapor
                                 </a>
+                            </td>
+                            <td style="text-align:center;">
+                                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2 fw-semibold"
+                                        style="font-size:0.7rem; border-radius:8px;"
+                                        title="Hapus nilai siswa ini"
+                                        onclick="openHapusNilaiSiswa(<?= (int)$s['id'] ?>)">
+                                    <i class="bi bi-trash me-1"></i>Hapus Nilai
+                                </button>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -1800,6 +1860,81 @@ body::before {
         </div>
     </div>
 </form>
+
+<!-- ═══ Modal Hapus Nilai per Siswa + Mapel ═══ -->
+<div class="modal fade" id="modalHapusNilaiSiswa" tabindex="-1" aria-labelledby="modalHapusNilaiLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:16px; border:none; overflow:hidden;">
+            <div class="modal-header" style="background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff; border:none;">
+                <h5 class="modal-title fw-bold" id="modalHapusNilaiLabel">
+                    <i class="bi bi-trash3-fill me-2"></i>Hapus Nilai Siswa
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="<?= base_url('/pages/nilai/input.php') ?>" id="formHapusNilaiSiswa">
+                <?= csrf_field() ?>
+                <input type="hidden" name="hapus_nilai_siswa" value="1">
+                <input type="hidden" name="rombel_id" value="<?= (int)$rombel_id ?>">
+                <input type="hidden" name="siswa_id" id="hapusSiswaId" value="">
+                <div class="modal-body" style="padding:1.2rem 1.4rem;">
+                    <p style="font-size:0.82rem; color:#475569; margin-bottom:0.9rem;">
+                        Pilih mata pelajaran yang nilainya akan dihapus untuk siswa:
+                        <strong style="color:#0f172a;" id="hapusSiswaNama">—</strong>.
+                    </p>
+                    <label class="form-label fw-bold" style="font-size:0.75rem; color:#92400e;">Mata Pelajaran</label>
+                    <select name="jabatan_id" id="hapusJabatanSelect" class="form-select" required
+                            style="border-radius:10px; border:2px solid #fecaca; font-size:0.82rem;">
+                        <option value="">-- Pilih Mapel --</option>
+                        <?php
+                        $all_jabatans->data_seek(0);
+                        $subjects_hapus = [];
+                        while ($j = $all_jabatans->fetch_assoc()) {
+                            if (!jabatan_tingkat_match($j['tingkat'] ?? 0, $tingkat_kelas)) continue;
+                            $subjects_hapus[] = $j;
+                        }
+                        foreach ($subjects_hapus as $j): ?>
+                        <option value="<?= (int)$j['id'] ?>"><?= e($j['nama_jabatan']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p style="font-size:0.7rem; color:#991b1b; margin-top:0.8rem; margin-bottom:0;">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                        Tindakan ini permanen — hanya menghapus nilai pada mapel terpilih, data rapor/capaian/absensi tidak tersentuh.
+                    </p>
+                </div>
+                <div class="modal-footer" style="border:none; padding:0.8rem 1.4rem 1.2rem;">
+                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" data-bs-dismiss="modal" style="border-radius:10px;">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-danger fw-semibold" style="border-radius:10px;">
+                        <i class="bi bi-trash me-1"></i>Hapus Nilai
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openHapusNilaiSiswa(siswaId) {
+    var sel = document.getElementById('hapusJabatanSelect');
+    if (sel) sel.value = '';
+    var idEl = document.getElementById('hapusSiswaId');
+    if (idEl) idEl.value = siswaId;
+    var row = document.querySelector('#tab-siswa .btn[onclick*="openHapusNilaiSiswa(' + siswaId + ')"]');
+    var nama = '—';
+    if (row) {
+        var tr = row.closest('tr');
+        if (tr) {
+            var cells = tr.querySelectorAll('td');
+            if (cells.length >= 4) nama = cells[3].textContent.trim();
+        }
+    }
+    var namaEl = document.getElementById('hapusSiswaNama');
+    if (namaEl) namaEl.textContent = nama;
+    var modalEl = document.getElementById('modalHapusNilaiSiswa');
+    if (modalEl && window.bootstrap) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+}
+</script>
 
 <?php elseif ($rombel_id): ?>
 <div class="spreadsheet-card">
