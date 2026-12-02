@@ -1053,6 +1053,14 @@ function apply_csp_headers() {
         . "form-action 'self'; "
         . "frame-ancestors 'self'";
     header("Content-Security-Policy: {$csp}");
+    // Security headers (fallback bila mod_headers tidak aktif)
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(self)');
+    header('X-XSS-Protection: 1; mode=block');
+    header('X-Permitted-Cross-Domain-Policies: none');
+    header_remove('X-Powered-By');
     if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
         header('Strict-Transport-Security: max-age=31536000');
     }

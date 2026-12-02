@@ -68,6 +68,20 @@ Options -Indexes
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
     Header set X-Permitted-Cross-Domain-Policies "none"
+    Header unset X-Powered-By
+</IfModule>
+
+# Batasi HTTP method — hanya GET/POST/HEAD yang diizinkan (anti XST via TRACE, anti method spoofing)
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_METHOD} !^(GET|POST|HEAD)$ [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# Batasi TRACE spesifik via AllowMethods (mod_allowmethods)
+<IfModule mod_allowmethods.c>
+    <LimitExcept GET POST HEAD>
+        Require all denied
+    </LimitExcept>
 </IfModule>
 
 # Disable server signature
