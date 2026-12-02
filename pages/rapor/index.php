@@ -669,17 +669,17 @@ require_once __DIR__ . '/../../includes/header.php';
             </div>
             <div class="d-flex gap-2 flex-wrap justify-content-end">
                 <?php if (get_user_role() === 'admin'): ?>
-                <a href="<?= base_url('/pages/rapor/setting.php') ?>" class="btn-ghost-light">
+                <a href="<?= base_url('/pages/rapor/setting.php') ?>" class="btn-ghost-light" title="Pengaturan Rapor">
                     <i class="bi bi-gear me-1"></i> Setting
                 </a>
                 <?php endif; ?>
-                <a href="<?= base_url('/pages/rapor/rekap.php' . ($filter_kelas ? '?kelas='.$filter_kelas : '')) ?>" class="btn-ghost-light">
-                    <i class="bi bi-table me-1"></i> Rekap Nilai PSAS
+                <a href="<?= base_url('/pages/rapor/rekap.php' . ($filter_kelas ? '?kelas='.$filter_kelas : '')) ?>" class="btn-ghost-light" title="Rekap Nilai PSAS">
+                    <i class="bi bi-table me-1"></i> Rekap
                 </a>
-                <a href="<?= base_url('/pages/rapor/download.php') ?>" class="btn-ghost-light">
-                    <i class="bi bi-file-earmark-excel me-1"></i> Download Excel
+                <a href="<?= base_url('/pages/rapor/download.php') ?>" class="btn-ghost-light" title="Download Excel">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Excel
                 </a>
-                <a href="<?= base_url('/pages/rapor/cetak_massal.php') ?>" class="btn-white">
+                <a href="<?= base_url('/pages/rapor/cetak_massal.php') ?>" class="btn-white" title="Cetak Rapor Massal">
                     <i class="bi bi-printer me-1"></i> Cetak Massal
                 </a>
             </div>
@@ -687,37 +687,26 @@ require_once __DIR__ . '/../../includes/header.php';
     </div>
 </div>
 
-<!-- Menu ringkas -->
+<!-- Menu ringkas — navigasi internal + statistik -->
 <div class="rp-menu">
     <?php if (get_user_role() === 'admin'): ?>
-    <a class="rp-menu-link i-school" href="<?= base_url('/pages/rapor/setting.php') ?>">
+    <a class="rp-menu-link i-school" href="<?= base_url('/pages/rapor/setting.php') ?>" title="Pengaturan Rapor">
         <i class="bi bi-building"></i> Data Sekolah
     </a>
-    <?php endif; ?>
-    <a class="rp-menu-link i-nilai" href="<?= base_url('/pages/nilai/input.php') ?>">
-        <i class="bi bi-pencil-square"></i> Input Nilai
-    </a>
-    <a class="rp-menu-link i-rapor" href="#tabel-siswa">
-        <i class="bi bi-person-lines-fill"></i> Rapor PSAS
-    </a>
-    <a class="rp-menu-link i-school" href="<?= base_url('/pages/rapor/biodata.php') ?>">
-        <i class="bi bi-person-vcard"></i> Biodata Siswa
-    </a>
-    <?php if (get_user_role() === 'admin'): ?>
-    <a class="rp-menu-link i-import" href="<?= base_url('/pages/rapor/import_excel.php') ?>">
+    <a class="rp-menu-link i-import" href="<?= base_url('/pages/rapor/import_excel.php') ?>" title="Import Nilai dari Excel">
         <i class="bi bi-file-earmark-excel"></i> Import
     </a>
     <?php endif; ?>
-    <a class="rp-menu-link i-cetak" href="<?= base_url('/pages/rapor/rekap.php' . ($filter_kelas ? '?kelas='.$filter_kelas : '')) ?>">
-        <i class="bi bi-table"></i> Rekap Nilai PSAS
+    <a class="rp-menu-link i-nilai" href="<?= base_url('/pages/nilai/input.php') ?>" title="Input & Edit Nilai">
+        <i class="bi bi-pencil-square"></i> Input Nilai
     </a>
-    <a class="rp-menu-link i-cetak" href="<?= base_url('/pages/rapor/download.php') ?>">
-        <i class="bi bi-file-earmark-excel"></i> Download Excel
+    <a class="rp-menu-link i-rapor" href="#tabel-siswa" title="Daftar Rapor PSAS">
+        <i class="bi bi-person-lines-fill"></i> Rapor PSAS
     </a>
-    <a class="rp-menu-link i-cetak" href="<?= base_url('/pages/rapor/cetak_massal.php') ?>">
-        <i class="bi bi-printer"></i> Cetak Massal
+    <a class="rp-menu-link i-school" href="<?= base_url('/pages/rapor/biodata.php') ?>" title="Biodata Siswa">
+        <i class="bi bi-person-vcard"></i> Biodata
     </a>
-    <a class="rp-menu-link i-absen" href="<?= base_url('/pages/absensi_siswa/index.php') ?>">
+    <a class="rp-menu-link i-absen" href="<?= base_url('/pages/absensi_siswa/index.php') ?>" title="Ketidakhadiran Siswa">
         <i class="bi bi-calendar-check"></i> Ketidakhadiran
     </a>
     <div class="rp-chips">
