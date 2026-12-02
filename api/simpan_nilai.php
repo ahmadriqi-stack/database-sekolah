@@ -47,10 +47,10 @@ if (!$rombel_id || !$ta_id) {
     exit;
 }
 
-// Privilege: hanya admin atau wali kelas rombel yang boleh menyimpan nilai/capaian
-if (get_user_role() !== 'admin' && !is_wali_kelas($conn, $rombel_id)) {
+// Privilege: admin dan guru boleh menyimpan nilai/capaian
+if (get_user_role() !== 'admin' && get_user_role() !== 'guru') {
     http_response_code(403);
-    echo json_encode(['success' => false, 'error' => 'Akses ditolak — Anda bukan wali kelas rombel ini']);
+    echo json_encode(['success' => false, 'error' => 'Akses ditolak']);
     exit;
 }
 
