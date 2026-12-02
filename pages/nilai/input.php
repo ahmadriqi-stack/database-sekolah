@@ -1419,7 +1419,6 @@ body::before {
                             <th style="min-width:200px; text-align:left;">Nama Lengkap</th>
                             <th style="width:100px;">Kelas</th>
                             <th style="width:130px; text-align:center;">Cetak Rapor</th>
-                            <th style="width:90px; text-align:center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1434,14 +1433,6 @@ body::before {
                                 <a href="<?= base_url('/pages/rapor/cetak.php?id=' . $s['id']) ?>" class="btn btn-sm btn-success py-1 px-2 fw-semibold" style="font-size:0.75rem; border-radius:8px;" target="_blank" title="Cetak Rapor Siswa">
                                     <i class="bi bi-printer me-1"></i>Cetak Rapor
                                 </a>
-                            </td>
-                            <td style="text-align:center;">
-                                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2 fw-semibold"
-                                        style="font-size:0.7rem; border-radius:8px;"
-                                        title="Hapus nilai siswa ini"
-                                        onclick="openHapusNilaiSiswa(<?= (int)$s['id'] ?>)">
-                                    <i class="bi bi-trash me-1"></i>Hapus Nilai
-                                </button>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -1516,6 +1507,7 @@ body::before {
                             ?>
                                 <th class="grade-cell" title="<?= e($j['nama_jabatan']) ?>"><?= e($labelHdr) ?></th>
                             <?php endforeach; ?>
+                            <th style="width:90px; text-align:center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1538,6 +1530,14 @@ body::before {
                                            oninput="onGradeInput(this)">
                                 </td>
                             <?php endforeach; ?>
+                            <td class="grade-cell" style="text-align:center;">
+                                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2 fw-semibold"
+                                        style="font-size:0.7rem; border-radius:8px;"
+                                        title="Hapus nilai siswa ini"
+                                        onclick="openHapusNilaiSiswa(<?= (int)$s['id'] ?>, this)">
+                                    <i class="bi bi-trash me-1"></i>Hapus
+                                </button>
+                            </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -1913,18 +1913,18 @@ body::before {
 </div>
 
 <script>
-function openHapusNilaiSiswa(siswaId) {
+function openHapusNilaiSiswa(siswaId, btn) {
     var sel = document.getElementById('hapusJabatanSelect');
     if (sel) sel.value = '';
     var idEl = document.getElementById('hapusSiswaId');
     if (idEl) idEl.value = siswaId;
-    var row = document.querySelector('#tab-siswa .btn[onclick*="openHapusNilaiSiswa(' + siswaId + ')"]');
     var nama = '—';
-    if (row) {
-        var tr = row.closest('tr');
+    if (btn) {
+        var tr = btn.closest('tr');
         if (tr) {
+            // Tab Nilai: kolom ke-3 = Nama Siswa
             var cells = tr.querySelectorAll('td');
-            if (cells.length >= 4) nama = cells[3].textContent.trim();
+            if (cells.length >= 3) nama = cells[2].textContent.trim();
         }
     }
     var namaEl = document.getElementById('hapusSiswaNama');
