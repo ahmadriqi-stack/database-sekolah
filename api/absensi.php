@@ -18,7 +18,7 @@ if ($action === 'scan' || $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($csrf) || !verify_csrf($csrf)) {
         http_response_code(403);
         echo json_encode(['success' => false, 'error' => 'CSRF token invalid']);
-        return;
+        exit;
     }
 }
 

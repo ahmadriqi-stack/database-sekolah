@@ -10,6 +10,20 @@ if (!$id) redirect(base_url('/pages/guru/index.php'));
 $role = get_user_role();
 $is_admin = ($role === 'admin');
 
+// Guru non-admin hanya boleh edit data diri sendiri
+if (!$is_admin) {
+    $me_user_id = $_SESSION['user_id'] ?? 0;
+    $me = $conn->prepare("SELECT id FROM guru WHERE referensi_id=? LIMIT 1");
+    $me->bind_param("i", $me_user_id);
+    $me->execute();
+    $me_row = $me->get_result()->fetch_assoc();
+    $me->close();
+    if (!$me_row || $me_row['id'] !== $id) {
+        set_flash('danger', 'Anda hanya boleh mengedit data guru Anda sendiri.');
+        redirect(base_url('/pages/guru/index.php'));
+    }
+}
+
 $stmt_g = $conn->prepare("SELECT * FROM guru WHERE id=?");
 $stmt_g->bind_param("i", $id);
 $stmt_g->execute();
@@ -21,6 +35,20 @@ $error = '';
 $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Guru non-admin hanya boleh edit data diri sendiri (POST juga divalidasi)
+    if (!$is_admin) {
+        $me_user_id = $_SESSION['user_id'] ?? 0;
+        $me = $conn->prepare("SELECT id FROM guru WHERE referensi_id=? LIMIT 1");
+        $me->bind_param("i", $me_user_id);
+        $me->execute();
+        $me_row = $me->get_result()->fetch_assoc();
+        $me->close();
+        if (!$me_row || $me_row['id'] !== $id) {
+            set_flash('danger', 'Anda hanya boleh mengedit data guru Anda sendiri.');
+            redirect(base_url('/pages/guru/index.php'));
+        }
+    }
+
     check_csrf();
 
     // Sanitasi input

@@ -43,51 +43,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $saved = 0;
 
-    // 1) Simpan Nilai per siswa
+    // 1) Simpan Nilai per siswa — prepared statement reuse
     $nilai_data = $_POST['nilai'] ?? [];
+    $cek = $conn->prepare("SELECT id FROM nilai WHERE siswa_id=? AND jabatan_id=? AND rombel_id=? AND tahun_ajaran_id=?");
+    $upd = $conn->prepare("UPDATE nilai SET uas=?, nilai_akhir=?, predikat=?, tahun_ajaran_id=? WHERE id=?");
+    $ins = $conn->prepare("INSERT INTO nilai (siswa_id, jabatan_id, rombel_id, tugas, uts, uas, nilai_akhir, predikat, tahun_ajaran_id) VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?)");
+    if (!$cek || !$upd || !$ins) {
+        set_flash('danger', 'Gagal menyiapkan query nilai: ' . $conn->error);
+        redirect(base_url('/pages/nilai/input.php'));
+    }
     foreach ($nilai_data as $siswa_id => $subjects) {
         $siswa_id = intval($siswa_id);
         foreach ($subjects as $jabatan_id => $val) {
             $jabatan_id = intval($jabatan_id);
             $val = floatval($val);
+            if ($val < 1 || $val > 100) continue;
 
-            // Cek apakah nilai sudah ada (boleh diupdate dengan nilai apa pun valid)
-            $cek = $conn->prepare("SELECT id FROM nilai WHERE siswa_id=? AND jabatan_id=? AND rombel_id=? AND tahun_ajaran_id=?");
             $cek->bind_param("iiii", $siswa_id, $jabatan_id, $rombel_post, $ta_id);
             $cek->execute();
             $cr = $cek->get_result();
             $existing_id = ($cr->num_rows > 0) ? $cr->fetch_assoc()['id'] : null;
-            $cek->close();
 
             if ($existing_id !== null) {
-                // Update nilai yang sudah ada — terima nilai valid (1–100)
-                if ($val < 1 || $val > 100) continue;
                 if ($val >= 90) $pred = 'A';
                 elseif ($val >= 80) $pred = 'B';
                 elseif ($val >= 70) $pred = 'C';
                 elseif ($val >= 60) $pred = 'D';
                 else $pred = 'E';
-                $stmt = $conn->prepare("UPDATE nilai SET tugas=0, uts=0, uas=?, nilai_akhir=?, predikat=?, tahun_ajaran_id=? WHERE id=?");
-                $stmt->bind_param("ddsii", $val, $val, $pred, $ta_id, $existing_id);
-                $stmt->execute();
-                $stmt->close();
+                $upd->bind_param("ddsii", $val, $val, $pred, $ta_id, $existing_id);
+                $upd->execute();
                 $saved++;
             } else {
-                // Insert nilai baru — wajib 1–100
-                if ($val < 1 || $val > 100) continue;
                 if ($val >= 90) $pred = 'A';
                 elseif ($val >= 80) $pred = 'B';
                 elseif ($val >= 70) $pred = 'C';
                 elseif ($val >= 60) $pred = 'D';
                 else $pred = 'E';
-                $stmt = $conn->prepare("INSERT INTO nilai (siswa_id, jabatan_id, rombel_id, tugas, uts, uas, nilai_akhir, predikat, tahun_ajaran_id) VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?)");
-                $stmt->bind_param("iiiddsi", $siswa_id, $jabatan_id, $rombel_post, $val, $val, $pred, $ta_id);
-                $stmt->execute();
-                $stmt->close();
+                $ins->bind_param("iiiddsi", $siswa_id, $jabatan_id, $rombel_post, $val, $val, $pred, $ta_id);
+                $ins->execute();
                 $saved++;
             }
         }
     }
+    $cek->close();
+    $upd->close();
+    $ins->close();
 
     // 2) Simpan Rapor: Kokurikuler, Ekstrakurikuler, Catatan Wali Kelas (per siswa)
     $kokurikuler_data = $_POST['kokurikuler'] ?? [];
@@ -141,7 +141,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $up = $conn->prepare($upd_sql);
             $types .= 'i';
             $vals[] = $rid;
-            $up->bind_param($types, ...$vals);
+            if (!$up || !$up->bind_param($types, ...$vals)) {
+                $cek_r->close();
+                continue;
+            }
         } else {
             $cek_r->close();
             $c = $cat_walas ?? '';
@@ -149,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $e = $eks ?? '';
             if ($c === '' && $k === '' && $e === '') continue;
             $up = $conn->prepare("INSERT INTO rapor (siswa_id, rombel_id, tahun_ajaran_id, catatan_walas, kokurikuler, ekskul) VALUES (?, ?, ?, ?, ?, ?)");
-            $up->bind_param("iiisss", $sw_id, $rombel_post, $ta_id, $c, $k, $e);
+            if (!$up || !$up->bind_param("iiisss", $sw_id, $rombel_post, $ta_id, $c, $k, $e)) continue;
         }
         $up->execute();
         $up->close();

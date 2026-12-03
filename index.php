@@ -2,9 +2,23 @@
 $page_title = 'Dashboard';
 require_once __DIR__ . '/includes/auth.php';
 
-// Ambil statistik
-$stat_siswa = $conn->query("SELECT COUNT(*) as total FROM siswa WHERE status='aktif'")->fetch_assoc()['total'];
-$stat_guru = $conn->query("SELECT COUNT(*) as total FROM guru WHERE status='aktif' AND nip NOT LIKE 'SYSTEM-%'")->fetch_assoc()['total'];
+// Ambil statistik (dikombinasikan untuk mengurangi round-trip DB: 6 query jadi 2)
+$rs = $conn->query("SELECT
+    SUM(CASE WHEN status='aktif' THEN 1 ELSE 0 END) AS total,
+    SUM(CASE WHEN status='aktif' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 ELSE 0 END) AS baru
+FROM siswa");
+$stat_siswa_row = $rs->fetch_assoc();
+$stat_siswa = $stat_siswa_row['total'] ?? 0;
+$stat_siswa_baru = $stat_siswa_row['baru'] ?? 0;
+
+$rs = $conn->query("SELECT
+    SUM(CASE WHEN status='aktif' AND nip NOT LIKE 'SYSTEM-%' THEN 1 ELSE 0 END) AS total,
+    SUM(CASE WHEN status='aktif' AND nip NOT LIKE 'SYSTEM-%' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) THEN 1 ELSE 0 END) AS baru
+FROM guru");
+$stat_guru_row = $rs->fetch_assoc();
+$stat_guru = $stat_guru_row['total'] ?? 0;
+$stat_guru_baru = $stat_guru_row['baru'] ?? 0;
+
 $stat_jabatan = $conn->query("SELECT COUNT(*) as total FROM jabatan")->fetch_assoc()['total'];
 $stat_rombel = $conn->query("SELECT COUNT(*) as total FROM rombel")->fetch_assoc()['total'];
 

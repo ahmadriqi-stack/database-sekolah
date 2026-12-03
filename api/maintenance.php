@@ -30,5 +30,4 @@ echo "Tables:\n";
 while ($t = $tables->fetch_row()) {
     echo "  - {$t[0]}\n";
 }
-$conn->close();
 ?>

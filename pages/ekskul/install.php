@@ -37,9 +37,9 @@ function eks_install_try_root() {
         $v = getenv($k);
         if ($v !== false && $v !== '') $passes[] = $v;
     }
-    // Fallback minimal: hanya password kosong (XAMPP default) — tanpa daftar default panjang
+    // Tidak ada fallback password kosong — gagal jika env tidak diatur
     if (empty($passes)) {
-        $passes = [''];
+        return [null, ''];
     }
     foreach ($hosts as $h) {
         foreach ($ports as $p) {

@@ -302,6 +302,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $result = $conn->query($sql);
                 if ($result === false) {
                     $error = "Query gagal dijalankan!";
+                    audit_log($conn, 'RUN_SQL_FAIL', substr($sql, 0, 200));
                 } elseif ($result instanceof mysqli_result) {
                     // Simpan result untuk ditampilkan
                     $_SESSION['sql_result'] = [];

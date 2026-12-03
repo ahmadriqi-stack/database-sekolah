@@ -54,12 +54,6 @@ if (get_user_role() !== 'admin' && get_user_role() !== 'guru') {
     exit;
 }
 
-// Ambil tahun ajaran aktif jika tidak dikirim
-if (!$ta_id) {
-    $ta = $conn->query("SELECT id FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();
-    $ta_id = $ta['id'] ?? 0;
-}
-
 $saved = 0;
 $saved_capaian = 0;
 $errors = 0;
@@ -70,7 +64,7 @@ try {
     // Siapkan prepared statements sekali saja
     $cek_stmt = $conn->prepare("SELECT id FROM nilai WHERE siswa_id=? AND jabatan_id=? AND rombel_id=? AND tahun_ajaran_id=?");
     $ins_stmt = $conn->prepare("INSERT INTO nilai (siswa_id, jabatan_id, rombel_id, tugas, uts, uas, nilai_akhir, predikat, tahun_ajaran_id) VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?)");
-    $upd_stmt = $conn->prepare("UPDATE nilai SET tugas=0, uts=0, uas=?, nilai_akhir=?, predikat=?, tahun_ajaran_id=? WHERE id=?");
+    $upd_stmt = $conn->prepare("UPDATE nilai SET uas=?, nilai_akhir=?, predikat=?, tahun_ajaran_id=? WHERE id=?");
     if (!$cek_stmt || !$ins_stmt || !$upd_stmt) {
         throw new Exception('Prepare nilai gagal: ' . $conn->error);
     }
@@ -202,7 +196,7 @@ try {
                     $upd_cp->execute();
                 } else {
                     if ($has_siswa_col) {
-                        $ins_cp->bind_param("iiisss", $rombel_id, $jab_cp, $ta_id, $text, $status, $ket_belum);
+                        $ins_cp->bind_param("iiisss", $use_sw, $rombel_id, $jab_cp, $ta_id, $text, $status, $ket_belum);
                     } else {
                         $ins_cp->bind_param("iiisss", $rombel_id, $jab_cp, $ta_id, $text, $status, $ket_belum);
                     }
