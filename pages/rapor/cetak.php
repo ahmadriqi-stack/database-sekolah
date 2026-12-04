@@ -277,7 +277,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
             border-top: 1px solid #ccc;
         }
         .page-footer::after {
-            content: " — Hal. " counter(page);
+            content: " — Hal. " counter(page) " dari " counter(pages);
         }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body {
