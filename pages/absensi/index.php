@@ -294,7 +294,7 @@ require_once __DIR__ . '/../../includes/header.php';
             </label>
             <select name="kelas" class="form-select form-select-sm" style="width:auto;">
                 <option value="">Semua Kelas</option>
-                <?php $rombels->data_seek(0); while ($r = $rombels->fetch_assoc()): ?>
+                <?php if ($rombels) $rombels->data_seek(0); while ($r = $rombels ? $rombels->fetch_assoc() : null): ?>
                     <option value="<?= $r['id'] ?>" <?= $kelas_filter == $r['id'] ? 'selected' : '' ?>><?= e($r['nama_kelas']) ?></option>
                 <?php endwhile; ?>
             </select>

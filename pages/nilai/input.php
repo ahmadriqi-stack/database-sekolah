@@ -1862,7 +1862,7 @@ function switchTab(tab, btn) {
         const u = new URL(window.location);
         u.searchParams.set('tab', tab);
         history.replaceState(null, '', u);
-    } catch (e) {}
+    } catch (e) { console.error(e); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -2129,7 +2129,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Buka tab dari URL (?tab=rapor|nilai|catatan|capaian|siswa)
     (function () {
         let t = '';
-        try { t = (new URL(window.location)).searchParams.get('tab') || ''; } catch (e) {}
+        try { t = (new URL(window.location)).searchParams.get('tab') || ''; } catch (e) { console.error(e); }
         if (t && t !== 'siswa' && document.getElementById('tab-' + t)) {
             switchTab(t);
         }

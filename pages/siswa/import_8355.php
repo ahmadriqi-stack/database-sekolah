@@ -28,6 +28,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file_excel'])) {
         if (!in_array($ext, ['xlsx', 'csv'])) {
             $error = 'Format file tidak didukung! Gunakan .xlsx';
         } else {
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file($file['tmp_name']);
+            $allowedMime = ['text/plain', 'text/csv', 'application/csv', 'application/vnd.ms-excel',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'application/xml', 'text/xml', 'application/octet-stream'];
+            if (!in_array($mime, $allowedMime, true)) {
+                $error = 'Tipe file tidak valid! Hanya file Excel/CSV yang diizinkan.';
+            } else {
             $reader = new SimpleExcelReader();
             $rows = $reader->read($file['tmp_name']);
 
@@ -179,6 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file_excel'])) {
                 }
             } else {
                 $error = 'Gagal membaca file atau file kosong!';
+            }
             }
         }
     }

@@ -46,10 +46,13 @@ if ($kelas_id) {
     $stmt->bind_param("i", $kelas_id);
     $stmt->execute();
     $siswa_list = $stmt->get_result();
+    $stmt->close();
+    if ($siswa_list) {
     while ($sw = $siswa_list->fetch_assoc()) {
         $siswaMap[intval($sw['id'])] = intval($sw['rombel_id'] ?? $kelas_id);
     }
     $siswa_list->data_seek(0);
+    }
 }
 
 // Ambil data absensi yang sudah ada
@@ -175,7 +178,7 @@ require_once __DIR__ . '/../../includes/header.php';
                     <label class="form-label fw-semibold">Kelas <span class="text-danger">*</span></label>
                     <select name="kelas_id" class="form-select" required onchange="this.form.submit()">
                         <option value="">-- Pilih Kelas --</option>
-                        <?php $rombels->data_seek(0); while ($r = $rombels->fetch_assoc()): ?>
+                        <?php if ($rombels) $rombels->data_seek(0); while ($r = $rombels ? $rombels->fetch_assoc() : null): ?>
                             <option value="<?= $r['id'] ?>" <?= $kelas_id == $r['id'] ? 'selected' : '' ?>><?= e($r['nama_kelas']) ?></option>
                         <?php endwhile; ?>
                     </select>
@@ -207,8 +210,8 @@ require_once __DIR__ . '/../../includes/header.php';
                     <tbody>
                         <?php
                         $no = 1;
-                        $siswa_list->data_seek(0);
-                        while ($sw = $siswa_list->fetch_assoc()):
+                        if ($siswa_list) $siswa_list->data_seek(0);
+                        while ($sw = $siswa_list ? $siswa_list->fetch_assoc() : null):
                         ?>
                         <tr>
                             <td style="font-size:0.8rem;"><?= $no++ ?></td>

@@ -4651,7 +4651,11 @@ function _doCheckConflict() {
             const el = document.getElementById('conflictAlert');
             const msg = document.getElementById('conflictMsg');
             if (data.success && data.has_conflict) {
-                msg.innerHTML = data.conflicts.map(c => '<div>⚠️ ' + c.message + '</div>').join('');
+                msg.innerHTML = data.conflicts.map(c => {
+                    const d = document.createElement('div');
+                    d.textContent = '⚠️ ' + c.message;
+                    return d.outerHTML;
+                }).join('');
                 el.classList.add('show');
             } else {
                 el.classList.remove('show');

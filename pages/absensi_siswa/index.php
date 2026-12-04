@@ -26,7 +26,7 @@ $bulan = date('Y-m');
 $scopeWhere = $isAbsAdmin ? '' : " AND s.rombel_id IN (SELECT id FROM rombel WHERE wali_kelas_id=" . (int)$absGuruId . ")";
 
 // Get today's stats (scoped)
-$statsToday = $conn->query("SELECT
+$stmt = $conn->prepare("SELECT
     COUNT(*) as total,
     SUM(a.status='hadir') as hadir,
     SUM(a.status='terlambat') as terlambat,
@@ -35,19 +35,29 @@ $statsToday = $conn->query("SELECT
     SUM(a.status='alpha') as alpha
     FROM absensi_siswa a
     JOIN siswa s ON a.siswa_id = s.id
-    WHERE a.tanggal = '$today'" . $scopeWhere)->fetch_assoc();
+    WHERE a.tanggal = ?" . $scopeWhere);
+$stmt->bind_param('s', $today);
+$statsToday = $stmt->execute() ? $stmt->get_result()->fetch_assoc() : [];
+$stmt->close();
 
 // Get total active students (scoped)
-$totalSiswa = $conn->query("SELECT COUNT(*) as total FROM siswa WHERE status='aktif'" . $scopeWhere)->fetch_assoc()['total'];
+$stmt = $conn->prepare("SELECT COUNT(*) as total FROM siswa WHERE status='aktif'" . $scopeWhere);
+$stmt->execute();
+$totalSiswa = $stmt->get_result()->fetch_assoc()['total'];
+$stmt->close();
 
 // Get recent attendance (scoped)
-$recentAbsensi = $conn->query("SELECT a.*, s.nama_lengkap, s.nisn, r.nama_kelas
+$stmt = $conn->prepare("SELECT a.*, s.nama_lengkap, s.nisn, r.nama_kelas
     FROM absensi_siswa a
     JOIN siswa s ON a.siswa_id = s.id
     LEFT JOIN rombel r ON s.rombel_id = r.id
-    WHERE a.tanggal = '$today'" . $scopeWhere . "
+    WHERE a.tanggal = ?" . $scopeWhere . "
     ORDER BY a.created_at DESC
-    LIMIT 20")->fetch_all(MYSQLI_ASSOC);
+    LIMIT 20");
+$stmt->bind_param('s', $today);
+$stmt->execute();
+$recentAbsensi = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
 
 // Get class breakdown (scoped)
 $kelasAbsensi = $conn->query("SELECT

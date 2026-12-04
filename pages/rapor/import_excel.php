@@ -22,6 +22,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message = 'File terlalu besar! Maksimal 10MB.';
             $messageType = 'danger';
         } else {
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $raporMime = $finfo->file($_FILES['excel_file']['tmp_name']);
+        $raporAllowedMime = ['application/vnd.ms-excel',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'application/xml', 'text/xml', 'application/octet-stream'];
+        if (!in_array($raporMime, $raporAllowedMime, true)) {
+            $message = 'Tipe file tidak valid! Hanya file Excel yang diizinkan.';
+            $messageType = 'danger';
+        } else {
         $tmpFile = $_FILES['excel_file']['tmp_name'];
 
         // Try to read via COM (Windows)
@@ -377,6 +386,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message = "Import Excel hanya support di Windows (COM Object)";
             $messageType = 'warning';
         }
+        } // end validasi mime else
         } // end validasi else
     } else {
         $message = "File gagal diupload!";

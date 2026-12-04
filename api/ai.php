@@ -30,10 +30,11 @@ $isAllowed = empty($requestOrigin)
     || in_array($requestOrigin, $allowedOrigins, true)
     || ($currentHost !== '' && $originHost === $currentHost);
 if ($isAllowed) {
-    $originToSet = !empty($requestOrigin) ? $requestOrigin : '*';
-    header('Access-Control-Allow-Origin: ' . $originToSet);
-    header('Access-Control-Allow-Credentials: true');
-    header('Vary: Origin');
+    if (!empty($requestOrigin)) {
+        header('Access-Control-Allow-Origin: ' . $requestOrigin);
+        header('Access-Control-Allow-Credentials: true');
+        header('Vary: Origin');
+    }
 }
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token');

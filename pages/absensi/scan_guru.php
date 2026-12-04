@@ -404,7 +404,7 @@ async function startGuruScanner() {
         statusEl.style.color = '#0d9488';
 
         if (html5QrGuru) {
-            try { await html5QrGuru.stop(); } catch(e) {}
+            try { await html5QrGuru.stop(); } catch(e) { console.error(e); }
             html5QrGuru = null;
         }
 
@@ -463,7 +463,7 @@ async function stopGuruScanner() {
     const stopBtn = document.getElementById('btn-stop-guru');
 
     if (html5QrGuru && isScanningGuru) {
-        try { await html5QrGuru.stop(); } catch(e) {}
+        try { await html5QrGuru.stop(); } catch(e) { console.error(e); }
         isScanningGuru = false;
     }
 
@@ -597,11 +597,13 @@ function addGuruHistory(result) {
     item.innerHTML = `
         <div class="sg-history-avatar ${status}">${initials}</div>
         <div class="sg-history-info">
-            <div class="sg-history-name">${nama}</div>
-            <div class="sg-history-detail">${nip}${mapel ? ' · ' + mapel : ''} · ${status.charAt(0).toUpperCase() + status.slice(1)}</div>
+            <div class="sg-history-name"></div>
+            <div class="sg-history-detail"></div>
         </div>
         <div class="sg-history-time">${waktu}</div>
     `;
+    item.querySelector('.sg-history-name').textContent = nama;
+    item.querySelector('.sg-history-detail').textContent = nip + (mapel ? ' · ' + mapel : '') + ' · ' + status.charAt(0).toUpperCase() + status.slice(1);
 
     list.insertBefore(item, list.firstChild);
     guruScanCount++;
@@ -613,7 +615,7 @@ function playBeep() {
         const audio = document.getElementById('beepSound');
         audio.currentTime = 0;
         audio.play().catch(() => {});
-    } catch(e) {}
+    } catch(e) { console.error(e); }
 }
 
 // ═══ KEYBOARD ═══

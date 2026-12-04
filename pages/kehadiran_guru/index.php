@@ -619,7 +619,7 @@ body { background: var(--kg-bg) !important; min-height: 100vh; }
                         <td class="kg-ket"><?= e($k['keterangan'] ?? '—') ?></td>
                         <td>
                             <div class="kg-aksi" style="justify-content:center;">
-                                <button class="kg-btn-del" title="Hapus" onclick="hapusAbsensi(<?= $k['id'] ?>, '<?= e(addslashes($k['nama_guru'])) ?>', '<?= date('d M Y', strtotime($k['tanggal'])) ?>')">
+                                <button class="kg-btn-del kg-hapus-btn" title="Hapus" data-id="<?= $k['id'] ?>" data-nama="<?= e($k['nama_guru']) ?>" data-tanggal="<?= date('d M Y', strtotime($k['tanggal'])) ?>">
                                     <i class="bi bi-trash3-fill"></i>
                                 </button>
                             </div>
@@ -716,6 +716,12 @@ function hapusAbsensi(id, nama, tanggal) {
     document.getElementById('confirmDate').textContent = tanggal;
     document.getElementById('confirmModal').classList.add('show');
 }
+
+document.querySelectorAll('.kg-hapus-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        hapusAbsensi(this.dataset.id, this.dataset.nama, this.dataset.tanggal);
+    });
+});
 
 function closeConfirm() {
     document.getElementById('confirmModal').classList.remove('show');

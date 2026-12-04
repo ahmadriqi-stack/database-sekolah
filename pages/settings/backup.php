@@ -96,9 +96,7 @@ if (isset($_POST['restore'])) {
     if (isset($_FILES['backup_file']) && $_FILES['backup_file']['error'] === UPLOAD_ERR_OK) {
         $allowed = ['sql'];
         $ext = strtolower(pathinfo($_FILES['backup_file']['name'], PATHINFO_EXTENSION));
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime = finfo_file($finfo, $_FILES['backup_file']['tmp_name']);
-        finfo_close($finfo);
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['backup_file']['tmp_name']);
         $allowedMime = ['text/plain', 'application/sql', 'text/x-sql', 'application/x-sql'];
         if (!in_array($ext, $allowed)) {
             $error = 'Hanya file .sql yang diizinkan!';
@@ -187,13 +185,13 @@ if (isset($_POST['restore'])) {
                 }
                 if (empty($error)) {
                     $conn->commit();
+                    $msgParts = ["Restore berhasil! $executed query dieksekusi."];
+                    if ($skipped > 0) {
+                        $msgParts[] = "$skipped query dilewati (tidak diizinkan/diabaikan).";
+                    }
+                    $message = implode(' ', $msgParts);
+                    audit_log($conn, 'DB_RESTORE', "Restored backup file: $executed executed, $skipped skipped");
                 }
-                $msgParts = ["Restore berhasil! $executed query dieksekusi."];
-                if ($skipped > 0) {
-                    $msgParts[] = "$skipped query dilewati (tidak diizinkan/diabaikan).";
-                }
-                $message = implode(' ', $msgParts);
-                audit_log($conn, 'DB_RESTORE', "Restored backup file: $executed executed, $skipped skipped");
             } else {
                 $error = 'File kosong!';
             }

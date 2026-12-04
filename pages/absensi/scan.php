@@ -445,7 +445,7 @@ async function startScanner() {
 
         // Destroy existing instance if any
         if (html5QrCode) {
-            try { await html5QrCode.stop(); } catch(e) {}
+            try { await html5QrCode.stop(); } catch(e) { console.error(e); }
             html5QrCode = null;
         }
 
@@ -508,7 +508,7 @@ async function stopScanner() {
     if (html5QrCode && isScanning) {
         try {
             await html5QrCode.stop();
-        } catch(e) {}
+        } catch(e) { console.error(e); }
         isScanning = false;
     }
 
@@ -664,15 +664,15 @@ function addHistory(result) {
     item.className = 'scan-history-item';
     item.style.animation = 'slideUp 0.3s ease';
     item.innerHTML = `
-        <div class="scan-history-avatar hadir">
-            ${nama.charAt(0).toUpperCase()}
-        </div>
+        <div class="scan-history-avatar hadir">${nama.charAt(0).toUpperCase()}</div>
         <div class="scan-history-info">
-            <div class="scan-history-name">${nama}</div>
-            <div class="scan-history-detail">${isSiswa ? kelas : 'Guru'} • ${identitas} • ${action}</div>
+            <div class="scan-history-name"></div>
+            <div class="scan-history-detail"></div>
         </div>
         <div class="scan-history-time">${waktu}</div>
     `;
+    item.querySelector('.scan-history-name').textContent = nama;
+    item.querySelector('.scan-history-detail').textContent = (isSiswa ? kelas : 'Guru') + ' • ' + identitas + ' • ' + action;
 
     list.insertBefore(item, list.firstChild);
 
@@ -685,7 +685,7 @@ function playBeep() {
         const audio = document.getElementById('beepSound');
         audio.currentTime = 0;
         audio.play().catch(() => {});
-    } catch(e) {}
+    } catch(e) { console.error(e); }
 }
 
 // ═══ KEYBOARD SHORTCUT ═══
