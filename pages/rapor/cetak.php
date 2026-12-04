@@ -40,7 +40,7 @@ $tingkat_siswa = intval($siswa['tingkat'] ?? 0);
 $semua_nilai = [];
 
 if (!function_exists('jabatan_tingkat_match')) {
-    function jabatan_tingkat_match($jab_tingkat, $kelas_tingkat) {
+    function jabatan_tingkat_match(int $jab_tingkat, int $kelas_tingkat) {
         $jt = intval($jab_tingkat);
         $kt = intval($kelas_tingkat);
         if ($kt <= 0) return true;
@@ -266,7 +266,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
         @page { size: 210mm 330mm; margin: 12mm 15mm 20mm 15mm; }
         @page :right {
             @bottom-right {
-                content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. " counter(page) " dari " counter(pages);
+                content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — " counter(page) " ";
                 font-size: 9pt;
                 color: #555;
                 font-style: italic;
@@ -274,7 +274,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
         }
         @page :left {
             @bottom-left {
-                content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. " counter(page) " dari " counter(pages);
+                content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — " counter(page) " ";
                 font-size: 9pt;
                 color: #555;
                 font-style: italic;
@@ -282,7 +282,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
         }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body {
-            font-family: 'Times New Roman', Times, serif;
+            font-family: Arial Narrow, sans-serif;
             font-size: 12pt; line-height: 1.35; color: #1a1a1a;
             background: #fff; margin: 0; padding: 0;
         }
@@ -427,7 +427,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
     </table>
 
     <!-- ═══ KOKURIKULER — deskripsi gabungan (pindah halaman) ═══ -->
-    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. 1 dari 2</div>
+    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> ABYAN AL ATHAYA RIZKI | VII-A | SMPIT Salsabila — Hal. 1</div>
     <div class="page-break"></div>
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
@@ -507,7 +507,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
             <td style="font-size:12pt; padding-left:15px;">NIK. <?= htmlspecialchars($wali_nip) ?></td>
         </tr>
     </table>
-    <div class="page-footer-left"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. 2 dari 2</div>
+    <div class="page-footer-left"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> ABYAN AL ATHAYA RIZKI | VII-A | SMPIT Salsabila — Hal. 1</div>
 </div>
 </body>
 </html>
