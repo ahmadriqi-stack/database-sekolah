@@ -280,18 +280,6 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
                 font-style: italic;
             }
         }
-        .page-footer {
-            position: fixed;
-            bottom: 0;
-            left: 15mm;
-            right: 15mm;
-            text-align: center;
-            font-size: 9pt;
-            color: #555;
-            font-style: italic;
-            padding-top: 4px;
-            border-top: 1px solid #ccc;
-        }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body {
             font-family: 'Times New Roman', Times, serif;
@@ -439,16 +427,10 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
         </tbody>
     </table>
 
-    <!-- Footer nama siswa -->
-    <div class="rapor-footer">
-        <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?>
-    </div>
-
     <!-- ═══ KOKURIKULER — deskripsi gabungan (pindah halaman) ═══ -->
     <div class="page-break"></div>
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
-    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?></div>
 
     <!-- ═══ EKSTRAKURIKULER ═══ -->
     <div class="sec">EKSTRAKURIKULER</div>
