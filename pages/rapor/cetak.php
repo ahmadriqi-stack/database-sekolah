@@ -263,7 +263,23 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rapor — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
-        @page { size: legal; margin: 12mm 15mm; } /* Legal 8.5×14in = 215.9×355.6mm */
+        @page { size: legal; margin: 12mm 15mm; }
+@page :right {
+    @bottom-right {
+        content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. " counter(page);
+        font-size: 9pt;
+        color: #555;
+        font-style: italic;
+    }
+}
+@page :left {
+    @bottom-left {
+        content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. " counter(page);
+        font-size: 9pt;
+        color: #555;
+        font-style: italic;
+    }
+}
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body {
             font-family: 'Times New Roman', Times, serif;
