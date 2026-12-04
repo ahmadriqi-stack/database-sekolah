@@ -255,35 +255,19 @@ $bulanIndo = [1=>'Januari','Februari','Maret','April','Mei','Juni','Juli','Agust
 $tanggal_rapor = date('d ') . $bulanIndo[(int)date('m')] . ' ' . date('Y');
 $kota = $sekolah['kota'] ?? 'Bekasi';
 $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
+ob_start();
 ?>
 <!DOCTYPE html>
-<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RAPOR PSAT KURMER 7B — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
         @page { size: 210mm 330mm; margin: 12mm 15mm 20mm 15mm; }
-        @page :right {
-            @bottom-right {
-                content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — " counter(page) " ";
-                font-size: 9pt;
-                color: #555;
-                font-style: italic;
-            }
-        }
-        @page :left {
-            @bottom-left {
-                content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — " counter(page) " ";
-                font-size: 9pt;
-                color: #555;
-                font-style: italic;
-            }
-        }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body {
             font-family: Arial Narrow, sans-serif;
-            font-size: 12pt; line-height: 1.35; color: #1a1a1a;
+            font-size: 11pt; line-height: 1.35; color: #1a1a1a;
             background: #fff; margin: 0; padding: 0;
         }
         .container { width: 100%; max-width: 216mm; margin: 0 auto; }
@@ -302,26 +286,26 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
         }
 
         .header { text-align: center; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 3px double #000; }
-        .header-title { font-size: 12pt; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
-        .header-school { font-size: 12pt; font-weight: 700; text-transform: uppercase; margin: 2px 0 0; }
+        .header-title { font-size: 11pt; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
+        .header-school { font-size: 11pt; font-weight: 700; text-transform: uppercase; margin: 2px 0 0; }
 
-        .id-table { width: 100%; margin-bottom: 8px; border-collapse: collapse; font-size: 12pt; }
+        .id-table { width: 100%; margin-bottom: 8px; border-collapse: collapse; font-size: 11pt; }
         .id-table td { padding: 1.5px 3px; vertical-align: top; }
         .id-table .lbl { white-space: nowrap; width: 1%; color: #555; }
 
-        .sec { background: #e5e7eb; font-weight: 700; text-transform: uppercase; font-size: 12pt; padding: 4px 8px; border: 1px solid #9ca3af; border-bottom: none; margin-top: 10px; letter-spacing: 0.5px; }
+        .sec { background: #e5e7eb; font-weight: 700; text-transform: uppercase; font-size: 11pt; padding: 4px 8px; border: 1px solid #9ca3af; border-bottom: none; margin-top: 10px; letter-spacing: 0.5px; }
 
-        table.dt { width: 100%; border-collapse: collapse; font-size: 12pt; }
+        table.dt { width: 100%; border-collapse: collapse; font-size: 11pt; }
         table.dt th, table.dt td { border: 1px solid #9ca3af; padding: 4px 6px; vertical-align: top; }
-        table.dt th { background: #f3f4f6; text-align: center; font-weight: 700; font-size: 12pt; }
+        table.dt th { background: #f3f4f6; text-align: center; font-weight: 700; font-size: 11pt; }
 
-        .box { border: 1px solid #9ca3af; padding: 8px; min-height: 40px; font-size: 12pt; margin-bottom: 8px; line-height: 1.4; }
+        .box { border: 1px solid #9ca3af; padding: 8px; min-height: 40px; font-size: 11pt; margin-bottom: 8px; line-height: 1.4; }
 
-        .sig { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 12pt; }
+        .sig { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 11pt; }
         .sig td { text-align: center; vertical-align: top; padding: 2px; }
         .sig-space { height: 45px; }
 
-        .rapor-footer { text-align: center; font-size: 12pt; color: #555; border-top: 1px solid #ccc; padding-top: 4px; margin-top: 8px; font-style: italic; }
+        .page-footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11pt; color: #555; border-top: 1px solid #ccc; padding-top: 4px; margin-top: 8px; font-style: italic; z-index: 999; width: 100%; }
 
         .text-center { text-align: center; }
         .text-right { text-align: right; }
@@ -339,7 +323,6 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
 <body>
 <div class="container">
     <div class="no-print">
-        <a href="<?= base_url('/pages/rapor/index.php') ?>" class="btn-back">← Kembali</a>
         <button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
     </div>
 
@@ -427,7 +410,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
     </table>
 
     <!-- ═══ KOKURIKULER — deskripsi gabungan (pindah halaman) ═══ -->
-    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. 1</div>
+    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?></div>
     <div class="page-break"></div>
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
@@ -446,7 +429,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
             <?php $no_ek = 1; foreach (['wajib','pilihan'] as $tipe):
                 if (!empty($ekskul_data[$tipe])):
             ?>
-            <tr style="background:#f3f4f6;"><td colspan="4" class="fw-bold" style="font-size:12pt;">EKSKUL <?= strtoupper($tipe) ?></td></tr>
+            <tr style="background:#f3f4f6;"><td colspan="4" class="fw-bold" style="font-size:11pt;">EKSKUL <?= strtoupper($tipe) ?></td></tr>
             <?php foreach ($ekskul_data[$tipe] as $ek): ?>
             <tr>
                 <td class="text-center"><?= $no_ek++ ?></td>
@@ -503,11 +486,24 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
         </tr>
         <tr>
             <td></td>
-            <td style="font-size:12pt;">NIK.<?= htmlspecialchars($sekolah['nip_kepsek'] ?? '-') ?></td>
-            <td style="font-size:12pt; padding-left:15px;">NIK. <?= htmlspecialchars($wali_nip) ?></td>
+            <td style="font-size:11pt;">NIK.<?= htmlspecialchars($sekolah['nip_kepsek'] ?? '-') ?></td>
+            <td style="font-size:11pt; padding-left:15px;">NIK. <?= htmlspecialchars($wali_nip) ?></td>
         </tr>
     </table>
-    <div style="text-align: right;"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. 1</div>
 </div>
 </body>
 </html>
+<?php
+$html = ob_get_clean();
+require_once __DIR__ . '/../../vendor/autoload.php';
+$options = new \Dompdf\Options();
+$options->set('isRemoteEnabled', true);
+$options->set('isHtml5ParserEnabled', true);
+$dompdf = new \Dompdf\Dompdf($options);
+$dompdf->loadHtml($html, 'UTF-8');
+$dompdf->setPaper([0, 0, 595.28, 935.43], 'portrait');
+$dompdf->render();
+$filename = 'Rapor_' . preg_replace('/[^A-Za-z0-9_-]/', '_', strtoupper($siswa['nama_lengkap'])) . '_' . $siswa['nama_kelas'] . '.pdf';
+header('Content-Type: application/pdf');
+header('Content-Disposition: inline; filename="' . $filename . '"');
+echo $dompdf->output();

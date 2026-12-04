@@ -721,11 +721,34 @@ $jenisInfo = $jenis_list[$selected_jenis] ?? $jenis_list['masuk'];
                 ids.push(g.id);
 
                 const tr = document.createElement('tr');
-                tr.innerHTML = '<td style="text-align:center; color:#6b7280;">' + (i + 1) + '</td>' +
-                    '<td><strong>' + g.nama + '</strong></td>' +
-                    '<td style="font-size:0.72rem; color:#94a3b8; font-family:monospace;">' + (g.nip || '—') + '</td>' +
-                    '<td><span style="background:#ecfdf5; color:#065f46; padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:600;">' + g.jabatan + '</span></td>' +
-                    '<td style="text-align:center;"><button type="button" class="btn btn-sm" data-fn="removeGuru" data-arg1="' + i + '" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:6px; padding:2px 6px; font-size:0.7rem;"><i class="bi bi-trash"></i></button></td>';
+                const numberCell = document.createElement('td');
+                numberCell.style.cssText = 'text-align:center; color:#6b7280;';
+                numberCell.textContent = String(i + 1);
+                const nameCell = document.createElement('td');
+                const strong = document.createElement('strong');
+                strong.textContent = g.nama || '';
+                nameCell.appendChild(strong);
+                const nipCell = document.createElement('td');
+                nipCell.style.cssText = 'font-size:0.72rem; color:#94a3b8; font-family:monospace;';
+                nipCell.textContent = g.nip || '—';
+                const roleCell = document.createElement('td');
+                const role = document.createElement('span');
+                role.style.cssText = 'background:#ecfdf5; color:#065f46; padding:2px 8px; border-radius:6px; font-size:0.72rem; font-weight:600;';
+                role.textContent = g.jabatan || '';
+                roleCell.appendChild(role);
+                const actionCell = document.createElement('td');
+                actionCell.style.textAlign = 'center';
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'btn btn-sm';
+                removeButton.dataset.fn = 'removeGuru';
+                removeButton.dataset.arg1 = String(i);
+                removeButton.style.cssText = 'background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:6px; padding:2px 6px; font-size:0.7rem;';
+                const icon = document.createElement('i');
+                icon.className = 'bi bi-trash';
+                removeButton.appendChild(icon);
+                actionCell.appendChild(removeButton);
+                tr.append(numberCell, nameCell, nipCell, roleCell, actionCell);
                 previewBody.appendChild(tr);
             });
 

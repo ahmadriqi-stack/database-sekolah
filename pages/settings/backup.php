@@ -161,7 +161,11 @@ if (isset($_POST['restore'])) {
                         continue;
                     }
 
-                    // Cek pattern berbahaya
+                    // Hanya izinkan INSERT ... VALUES; jangan eksekusi SELECT/subquery atau komentar terselubung.
+                    if (preg_match('/\bSELECT\b|\/\*|\*\//i', $query) || !preg_match('/^INSERT\s+INTO\s+`?[A-Za-z0-9_]+`?\s*(?:\([^;]*\))?\s+VALUES\s*\(/i', $query)) {
+                        $skipped++;
+                        continue;
+                    }
                     $isDangerous = false;
                     foreach ($dangerousPatterns as $pattern) {
                         if (preg_match($pattern, $query)) {

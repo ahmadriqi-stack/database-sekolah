@@ -229,6 +229,13 @@ switch ($action) {
             echo json_encode(['success' => false, 'error' => 'Akses ditolak — hanya admin atau wali kelas yang dapat menyimpan jadwal']);
             exit();
         }
+        if (get_user_role() !== 'admin' && $edit_id > 0) {
+            $owned = q_int($conn, "SELECT id FROM jadwal_pelajaran WHERE id=? AND rombel_id=?", $edit_id);
+            if (!$owned) {
+                echo json_encode(['success' => false, 'error' => 'Jadwal tidak ditemukan atau bukan rombel yang Anda kelola']);
+                exit();
+            }
+        }
 
         // Normalisasi jam ke HH:MM
         $jam_mulai = substr(preg_replace('/[^\d:]/', '', $jam_mulai), 0, 5);

@@ -252,6 +252,11 @@ if ($action === 'generate_perangkat_pembelajaran') {
             ];
             $kontenJson = json_encode($kontenData, JSON_UNESCAPED_UNICODE);
 
+            if ($editId > 0 && $aiRole !== 'admin') {
+                echo json_encode(['success' => false, 'error' => 'Guru hanya dapat menyimpan perangkat baru. Perubahan perangkat lama memerlukan admin.']);
+                exit();
+            }
+
             if ($editId > 0) {
                 $stmt = $conn->prepare("UPDATE perangkat_pembelajaran SET mata_pelajaran=?, kelas=?, fase=?, tema=?, sub_tema=?, alokasi_waktu=?, jumlah_pertemuan=?, konten=? WHERE id=?");
                 $stmt->bind_param('sississsi', $mata_pelajaran, $kelas, $fase, $tema, $sub_tema, $alokasi_waktu, $jumlah_pertemuan, $kontenJson, $editId);
