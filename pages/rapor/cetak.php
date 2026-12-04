@@ -212,6 +212,13 @@ if (!empty($ekskul_raw)) {
             foreach ($decoded[$tipe] as $ek) {
                 $nama = trim($ek['nama'] ?? '');
                 if ($nama === '' || $nama === '-' || strcasecmp($nama, '#N/A') === 0) continue;
+                if (preg_match('/^(.+?)\s+-\s+([^\-]+)$/', $nama, $parts)) {
+                    $nama = trim($parts[1]);
+                    if (empty($ek['keterangan']) || $ek['keterangan'] === '-') {
+                        $ek['keterangan'] = trim($parts[2]);
+                    }
+                    $ek['nama'] = $nama;
+                }
                 $ekskul_data[$tipe][] = $ek;
             }
         }
@@ -252,7 +259,7 @@ if ($stmt_wk) {
 
 
 $bulanIndo = [1=>'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-$tanggal_rapor = date('d ') . $bulanIndo[(int)date('m')] . ' ' . date('Y');
+$tanggal_rapor = '23 Desember 2026';
 $kota = $sekolah['kota'] ?? 'Bekasi';
 $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
 ob_start();
@@ -263,16 +270,16 @@ ob_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RAPOR PSAT KURMER 7B — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
-        @page { size: 210mm 330mm; margin: 12mm 15mm 20mm 15mm; }
+        @page { size: 210mm 330mm; margin: 4mm 15mm 18mm; }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body {
-            font-family: Arial Narrow, sans-serif;
-            font-size: 11pt; line-height: 1.35; color: #1a1a1a;
+            font-family: Arial, sans-serif;
+            font-size: 10pt; line-height: 1.25; color: #111;
             background: #fff; margin: 0; padding: 0;
         }
         .container { width: 100%; max-width: 216mm; margin: 0 auto; }
 
-        .no-print { margin-bottom: 15px; text-align: right; }
+        .no-print { margin-bottom: 10px; text-align: right; }
         .btn-print {
             background: linear-gradient(135deg, #2563eb, #3b82f6);
             color: #fff; border: none; padding: 8px 18px; font-size: 12px;
@@ -285,27 +292,37 @@ ob_start();
             text-decoration: none; display: inline-block;
         }
 
-        .header { text-align: center; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 3px double #000; }
-        .header-title { font-size: 11pt; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
-        .header-school { font-size: 11pt; font-weight: 700; text-transform: uppercase; margin: 2px 0 0; }
+        .header { text-align: center; margin-top: -2mm; margin-bottom: 12px; padding-bottom: 0; }
+        .header-title, .header-school { font-family: "Arial Narrow", Arial, sans-serif; font-size: 16pt; font-weight: 800; text-transform: uppercase; letter-spacing: .2px; margin: 0; line-height: 1.25; }
 
-        .id-table { width: 100%; margin-bottom: 8px; border-collapse: collapse; font-size: 11pt; }
-        .id-table td { padding: 1.5px 3px; vertical-align: top; }
-        .id-table .lbl { white-space: nowrap; width: 1%; color: #555; }
+        .id-table { width: 100%; margin-bottom: 8px; border-collapse: collapse; table-layout: fixed; font-size: 10pt; font-weight: 700; }
+        .id-table td { padding: 2px 3px; vertical-align: top; font-size: 10pt; text-align: justify; }
+        .id-table .lbl { white-space: nowrap; width: 1%; color: #111; text-align: left; }
+        .id-table td:nth-child(1) { width: 22%; }
+        .id-table td:nth-child(2) { width: 2%; padding-left: 0; padding-right: 1px; }
+        .id-table td:nth-child(3) { width: 34%; }
+        .id-table td:nth-child(4) { width: 17%; padding-left: 18px; }
+        .id-table td:nth-child(5) { width: 2%; padding-left: 0; padding-right: 1px; }
+        .id-table td:nth-child(6) { width: 23%; }
+        .id-table .address-value { white-space: nowrap; text-align: left; }
 
-        .sec { background: #e5e7eb; font-weight: 700; text-transform: uppercase; font-size: 11pt; padding: 4px 8px; border: 1px solid #9ca3af; border-bottom: none; margin-top: 10px; letter-spacing: 0.5px; }
+        .sec { background: #d9e5bd; font-weight: 700; text-transform: uppercase; font-size: 10pt; padding: 3px 4px; border: 1px solid #111; margin-top: 7px; letter-spacing: 0; }
 
-        table.dt { width: 100%; border-collapse: collapse; font-size: 11pt; }
-        table.dt th, table.dt td { border: 1px solid #9ca3af; padding: 4px 6px; vertical-align: top; }
-        table.dt th { background: #f3f4f6; text-align: center; font-weight: 700; font-size: 11pt; }
+        table.dt { width: 100%; border-collapse: collapse; font-size: 9pt; }
+        table.dt th, table.dt td { border: 1px solid #111; padding: 3px 3px; vertical-align: middle; }
+        table.dt th { background: #d9e5bd; text-align: center; font-weight: 700; font-size: 9pt; }
+        table.dt .subject-name { white-space: nowrap; }
 
-        .box { border: 1px solid #9ca3af; padding: 8px; min-height: 40px; font-size: 11pt; margin-bottom: 8px; line-height: 1.4; }
+        .box { border: 1px solid #111; padding: 7px 4px; min-height: 40px; font-size: 10pt; margin-bottom: 8px; line-height: 1.35; }
+        .decision { width: 62%; border: 1px solid #111; padding: 5px 4px; margin-top: 8px; font-size: 10pt; line-height: 1.3; }
+        .decision-title { font-weight: 700; margin-bottom: 3px; }
 
-        .sig { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 11pt; }
+        .sig { width: 100%; margin-top: 13px; border-collapse: collapse; font-size: 10pt; }
         .sig td { text-align: center; vertical-align: top; padding: 2px; }
-        .sig-space { height: 45px; }
+        .sig-space td { height: 80px; padding: 0; line-height: 80px; }
 
-        .page-footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11pt; color: #555; border-top: 1px solid #ccc; padding-top: 4px; margin-top: 8px; font-style: italic; z-index: 999; width: 100%; }
+        .page-footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: left; font-size: 9pt; color: #111; border-top: 1px solid #111; padding-top: 3px; font-style: normal; z-index: 999; width: 100%; }
+        .page-break { display: block; height: 0; min-height: 0; clear: both; page-break-before: always; break-before: page; }
 
         .text-center { text-align: center; }
         .text-right { text-align: right; }
@@ -315,8 +332,8 @@ ob_start();
             .no-print { display: none !important; }
             body { background: none; }
             .container { width: 100%; max-width: none; margin: 0; }
-            .page-break { page-break-before: always; }
-            tr, .box, .sec { page-break-inside: avoid; }
+            .page-two { page-break-before: always; break-before: page; }
+            tr, .box, .sec { page-break-inside: avoid; break-inside: avoid; }
         }
     </style>
 </head>
@@ -336,7 +353,7 @@ ob_start();
     <table class="id-table">
         <tr>
             <td class="lbl">Nama Peserta Didik</td><td>:</td>
-            <td style="width:42%; font-weight:700;"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></td>
+            <td style="width:44%; font-weight:700;"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></td>
             <td class="lbl">Kelas</td><td>:</td>
             <td><?= htmlspecialchars($siswa['nama_kelas']) ?></td>
         </tr>
@@ -354,7 +371,7 @@ ob_start();
         </tr>
         <tr>
             <td class="lbl">Alamat</td><td>:</td>
-            <td><?= htmlspecialchars($sekolah['alamat'] ?? '') ?><?= !empty($kota) ? ' - ' . htmlspecialchars($kota) : '' ?></td>
+            <td class="address-value"><?= htmlspecialchars(preg_replace('/\bKi\s+Mangunsarkoro\b/i', 'Kimangunsarkoro', preg_replace('/^Jln\.?\s*/i', 'Jl. ', (string)($sekolah['alamat'] ?? '')))) ?><?= !empty($kota) ? ' - ' . htmlspecialchars($kota) : '' ?></td>
             <td class="lbl">Tahun Ajaran</td><td>:</td>
             <td><strong><?= htmlspecialchars($tahun_nama) ?></strong></td>
         </tr>
@@ -368,7 +385,7 @@ ob_start();
                 <th style="width:4%;">No</th>
                 <th style="width:30%;">Mata Pelajaran</th>
                 <th style="width:10%;">Nilai Akhir</th>
-                <th style="width:56%;">Capaian Kompetensi</th>
+                <th style="width:56%;">Capaian Pembelajaran</th>
             </tr>
         </thead>
         <tbody>
@@ -396,7 +413,7 @@ ob_start();
             ?>
             <tr>
                 <td class="text-center" style="vertical-align: middle;"><?= $no++ ?></td>
-                <td style="vertical-align: middle;"><?= htmlspecialchars($item['mapel']) ?></td>
+                <td class="subject-name" style="vertical-align: middle;"><?= htmlspecialchars($item['mapel']) ?></td>
                 <td class="text-center fw-bold" style="vertical-align: middle;"><?= $has_nilai ? number_format($item['nilai'], 0, ',', '.') : '–' ?></td>
                 <td style="text-align: justify; text-align-last: left;">
                     <?= $capaian_display !== '' ? nl2br(htmlspecialchars($capaian_display)) : '' ?>
@@ -410,7 +427,6 @@ ob_start();
     </table>
 
     <!-- ═══ KOKURIKULER — deskripsi gabungan (pindah halaman) ═══ -->
-    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?></div>
     <div class="page-break"></div>
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
@@ -429,7 +445,7 @@ ob_start();
             <?php $no_ek = 1; foreach (['wajib','pilihan'] as $tipe):
                 if (!empty($ekskul_data[$tipe])):
             ?>
-            <tr style="background:#f3f4f6;"><td colspan="4" class="fw-bold" style="font-size:11pt;">EKSKUL <?= strtoupper($tipe) ?></td></tr>
+            <tr style="background:#f3f4f6;"><td colspan="4" class="fw-bold" style="font-size:10pt;">EKSKUL <?= strtoupper($tipe) ?></td></tr>
             <?php foreach ($ekskul_data[$tipe] as $ek): ?>
             <tr>
                 <td class="text-center"><?= $no_ek++ ?></td>
@@ -465,6 +481,14 @@ ob_start();
     <!-- ═══ TANGGAPAN ORANG TUA ═══ -->
     <div class="sec">TANGGAPAN ORANG TUA/ WALI MURID</div>
     <div class="box" style="min-height:40px; margin-bottom:8px;">&nbsp;</div>
+
+    <!-- ═══ KEPUTUSAN ═══ -->
+    <div class="decision">
+        <div class="decision-title">Keputusan :</div>
+        Berdasarkan pencapaian seluruh kompetensi, peserta didik dinyatakan :<br>
+        Naik ke- /Tinggal di*) kelas : <?= htmlspecialchars($siswa['nama_kelas'] ?? '-') ?><br>
+        <em>*)Coret yang tidak perlu</em>
+    </div>
 
     <!-- ═══ TANDA TANGAN ═══ -->
     <table class="sig">
@@ -503,6 +527,15 @@ $dompdf = new \Dompdf\Dompdf($options);
 $dompdf->loadHtml($html, 'UTF-8');
 $dompdf->setPaper([0, 0, 595.28, 935.43], 'portrait');
 $dompdf->render();
+$canvas = $dompdf->getCanvas();
+$canvas->page_script(function ($pageNumber, ...$args) use ($siswa, $nama_sekolah) {
+    $canvas = $args[1];
+    $fontMetrics = $args[2];
+    $font = $fontMetrics->getFont('Arial', 'normal');
+    $label = str_pad((string)$pageNumber, 2, '0', STR_PAD_LEFT) . '|' . strtoupper($siswa['nama_lengkap']) . ' | ' . $siswa['nama_kelas'] . ' | ' . $nama_sekolah;
+    $canvas->line(42.52, 914.17, 552.76, 914.17, [0, 0, 0], 0.5);
+    $canvas->text(42.52, 918.5, $label, $font, 8);
+});
 $filename = 'Rapor_' . preg_replace('/[^A-Za-z0-9_-]/', '_', strtoupper($siswa['nama_lengkap'])) . '_' . $siswa['nama_kelas'] . '.pdf';
 header('Content-Type: application/pdf');
 header('Content-Disposition: inline; filename="' . $filename . '"');
