@@ -261,7 +261,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapor — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
+    <title>RAPOR PSAT KURMER 7B — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
         @page { size: 210mm 330mm; margin: 12mm 15mm 20mm 15mm; }
         @page :right {
