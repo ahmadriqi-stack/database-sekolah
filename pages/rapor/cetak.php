@@ -427,7 +427,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
     </table>
 
     <!-- ═══ KOKURIKULER — deskripsi gabungan (pindah halaman) ═══ -->
-    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> ABYAN AL ATHAYA RIZKI | VII-A | SMPIT Salsabila — Hal. 1</div>
+    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. 1</div>
     <div class="page-break"></div>
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
@@ -507,7 +507,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
             <td style="font-size:12pt; padding-left:15px;">NIK. <?= htmlspecialchars($wali_nip) ?></td>
         </tr>
     </table>
-    <div class="page-footer-left"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> ABYAN AL ATHAYA RIZKI | VII-A | SMPIT Salsabila — Hal. 1</div>
+    <div style="text-align: right;"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. 1</div>
 </div>
 </body>
 </html>
