@@ -126,6 +126,18 @@ if (!check_rate_limit('api_ai', 30, 60)) {
 
 $action = $input['action'] ?? $_POST['action'] ?? '';
 
+// Audio upload guards: never trust client paths/MIME, and cap temporary storage.
+$audioMaxBytes = 100 * 1024 * 1024;
+$audioChunkMaxBytes = 10 * 1024 * 1024;
+$detectAudioMime = static function (string $path): string {
+    if (!is_file($path) || filesize($path) <= 0 || !class_exists('finfo')) return '';
+    $detected = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+    return is_string($detected) ? strtolower(trim($detected)) : '';
+};
+$audioMimeAllowed = static function (string $mime): bool {
+    return (bool)preg_match('/^(audio\\/(mpeg|mp3|wav|x-wav|wave|x-m4a|mp4|ogg|webm|flac|aac)|video\\/(mp4|webm|quicktime))$/i', $mime);
+};
+
 if (empty($action)) {
     echo json_encode(['success' => false, 'error' => 'Action tidak ditemukan']);
     exit();
@@ -764,9 +776,16 @@ if ($action === 'transcribe_audio' || $action === 'transcribe_audio_form') {
 
     // ── Extract chunk params (always available via $_POST) ──
     $chunkIndex = $_POST['chunk_index'] ?? null;
-    $totalChunks = (int)($_POST['total_chunks'] ?? 1);
-    $uploadId = $_POST['upload_id'] ?? '';
-    $isChunkedUpload = ($totalChunks > 1 && !empty($uploadId));
+    $totalChunksRaw = $_POST['total_chunks'] ?? 1;
+    $totalChunks = filter_var($totalChunksRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 2, 'max_range' => 100]]);
+    $uploadId = (string)($_POST['upload_id'] ?? '');
+    if ($uploadId !== '' && !preg_match('/^[A-Za-z0-9_-]{16,64}$/', $uploadId)) {
+        echo json_encode(['success' => false, 'error' => 'ID upload tidak valid.']); exit();
+    }
+    $isChunkedUpload = ($totalChunks !== false && $uploadId !== '');
+    if ($chunkIndex !== 'done' && $isChunkedUpload && (filter_var($chunkIndex, FILTER_VALIDATE_INT) === false || (int)$chunkIndex < 0 || (int)$chunkIndex >= $totalChunks)) {
+        echo json_encode(['success' => false, 'error' => 'Index chunk tidak valid.']); exit();
+    }
 
     // ── Handle "done" request (assemble chunks + transcribe) ──
     // "done" request has no $_FILES — only $_POST metadata
@@ -780,8 +799,11 @@ if ($action === 'transcribe_audio' || $action === 'transcribe_audio_form') {
             $audioData = $assembledFile;
         } elseif (is_dir($chunkDir)) {
             // Assemble from chunks
-            $uploaded = glob($chunkDir . 'chunk_*');
-            if (count($uploaded) < $totalChunks) {
+            $uploaded = glob($chunkDir . 'chunk_[0-9][0-9][0-9][0-9]');
+            $expected = [];
+            for ($i = 0; $i < $totalChunks; $i++) $expected[] = $chunkDir . 'chunk_' . str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+            $uploaded = array_values(array_filter($expected, 'is_file'));
+            if (count($uploaded) !== $totalChunks || array_sum(array_map('filesize', $uploaded)) > $audioMaxBytes) {
                 error_log("Chunk assembly: expected $totalChunks, found " . count($uploaded));
                 echo json_encode(['success' => false, 'error' => 'Chunk tidak lengkap. Ditemukan ' . count($uploaded) . ' dari ' . $totalChunks . ' bagian.']);
                 exit();
@@ -819,6 +841,12 @@ if ($action === 'transcribe_audio' || $action === 'transcribe_audio_form') {
             exit();
         }
 
+        $detectedMime = $detectAudioMime($audioData);
+        if (!$audioMimeAllowed($detectedMime)) {
+            @unlink($audioData); @rmdir($chunkDir);
+            echo json_encode(['success' => false, 'error' => 'Tipe file audio tidak valid.']); exit();
+        }
+        $mimeType = $detectedMime;
         // Auto-compress video audio >25MB using ffmpeg if available
         $assembledSize = filesize($audioData);
         if ($assembledSize > 25 * 1024 * 1024 && stripos($mimeType, 'video/') !== false) {
@@ -841,8 +869,16 @@ if ($action === 'transcribe_audio' || $action === 'transcribe_audio_form') {
     // ── File upload (normal or chunked chunk) ──
     } elseif (isset($_FILES['audio_file']) && $_FILES['audio_file']['error'] === UPLOAD_ERR_OK) {
         $file = $_FILES['audio_file'];
-        $mimeType = trim($_POST['mime_type'] ?? $file['type'] ?? '');
-        $fileName = $file['name'];
+        $mimeType = '';
+        $fileName = basename((string)$file['name']);
+        if (!is_uploaded_file($file['tmp_name']) || !isset($file['size']) || $file['size'] <= 0 || $file['size'] > $audioMaxBytes) {
+            echo json_encode(['success' => false, 'error' => 'File audio tidak valid atau terlalu besar.']); exit();
+        }
+        $detectedMime = $detectAudioMime($file['tmp_name']);
+        if (!$audioMimeAllowed($detectedMime)) {
+            echo json_encode(['success' => false, 'error' => 'Tipe file audio tidak valid.']); exit();
+        }
+        $mimeType = $detectedMime;
 
         // Validasi ekstensi audio
         $audioExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
@@ -879,7 +915,10 @@ if ($action === 'transcribe_audio' || $action === 'transcribe_audio_form') {
 
         // ── Chunked upload: save chunk + return immediately ──
         if ($isChunkedUpload) {
-            $chunkDir = sys_get_temp_dir() . '/audio_chunks_' . $uploadId . '/';
+            if ($file['size'] > $audioChunkMaxBytes) {
+                echo json_encode(['success' => false, 'error' => 'Chunk terlalu besar.']); exit();
+            }
+            $chunkDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'audio_chunks_' . $uploadId . DIRECTORY_SEPARATOR;
             if (!is_dir($chunkDir)) mkdir($chunkDir, 0755, true);
             $chunkFile = $chunkDir . 'chunk_' . str_pad((int)$chunkIndex, 4, '0', STR_PAD_LEFT);
             // Stream copy to avoid double memory
