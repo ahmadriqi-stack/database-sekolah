@@ -264,6 +264,22 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
     <title>Rapor — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
         @page { size: 210mm 330mm; margin: 12mm 15mm; }
+        @page :right {
+            @bottom-right {
+                content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. " counter(page) " dari " counter(pages);
+                font-size: 9pt;
+                color: #555;
+                font-style: italic;
+            }
+        }
+        @page :left {
+            @bottom-left {
+                content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. " counter(page) " dari " counter(pages);
+                font-size: 9pt;
+                color: #555;
+                font-style: italic;
+            }
+        }
         .page-footer {
             position: fixed;
             bottom: 0;
@@ -275,9 +291,6 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
             font-style: italic;
             padding-top: 4px;
             border-top: 1px solid #ccc;
-        }
-        .page-footer::after {
-            content: " — Hal. " counter(page) " dari " counter(pages);
         }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body {
