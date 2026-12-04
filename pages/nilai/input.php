@@ -31,6 +31,10 @@ $all_jabatans = $conn->query("SELECT id, kode, nama_jabatan, jenis, tingkat FROM
 
 // Privilege GET: hanya admin dan guru yang boleh buka halaman ini
 $rombel_sel = intval($rombel_id);
+if (!$is_admin && $rombel_sel > 0 && !is_wali_kelas($conn, $rombel_sel)) {
+    http_response_code(403);
+    exit('Akses ditolak: Anda bukan wali kelas rombel ini.');
+}
 
 // ─── Simpan Semua Data ───
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -42,6 +46,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
     $saved = 0;
+
+    if (!$is_admin && !is_wali_kelas($conn, $rombel_post)) {
+        http_response_code(403);
+        exit('Akses ditolak: Anda bukan wali kelas rombel ini.');
+    }
+    $submitted_ids = array_unique(array_merge(
+        array_keys(is_array($_POST['nilai'] ?? null) ? $_POST['nilai'] : []),
+        array_keys(is_array($_POST['capaian'] ?? null) ? $_POST['capaian'] : []),
+        array_keys(is_array($_POST['kokurikuler'] ?? null) ? $_POST['kokurikuler'] : []),
+        array_keys(is_array($_POST['ekskul'] ?? null) ? $_POST['ekskul'] : []),
+        array_keys(is_array($_POST['catatan'] ?? null) ? $_POST['catatan'] : []),
+        array_keys(is_array($_POST['ketidakhadiran'] ?? null) ? $_POST['ketidakhadiran'] : [])
+    ));
+    if ($submitted_ids) {
+        $check_student = $conn->prepare("SELECT id FROM siswa WHERE rombel_id=? AND status='aktif' AND id=?");
+        foreach ($submitted_ids as $submitted_id) {
+            $submitted_id = intval($submitted_id);
+            if ($submitted_id <= 0) continue;
+            $check_student->bind_param('ii', $rombel_post, $submitted_id);
+            $check_student->execute();
+            if ($check_student->get_result()->num_rows === 0) {
+                $check_student->close();
+                http_response_code(403);
+                exit('Siswa tidak termasuk rombel yang dipilih.');
+            }
+        }
+        $check_student->close();
+    }
 
     // 1) Simpan Nilai per siswa — prepared statement reuse
     $nilai_data = $_POST['nilai'] ?? [];

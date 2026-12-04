@@ -47,11 +47,44 @@ if (!$rombel_id || !$ta_id) {
     exit;
 }
 
-// Privilege: admin dan guru boleh menyimpan nilai/capaian
-if (get_user_role() !== 'admin' && get_user_role() !== 'guru') {
+// Privilege: admin dan guru boleh menyimpan nilai/capaian; guru hanya wali rombel
+$is_admin = (get_user_role() === 'admin');
+if (!$is_admin && get_user_role() !== 'guru') {
     http_response_code(403);
     echo json_encode(['success' => false, 'error' => 'Akses ditolak']);
     exit;
+}
+if (!$is_admin && !is_wali_kelas($conn, $rombel_id)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'error' => 'Anda bukan wali kelas rombel ini']);
+    exit;
+}
+
+// Semua ID siswa dalam payload wajib aktif dan berada di rombel yang diminta.
+$submitted_ids = array_unique(array_merge(
+    array_keys(is_array($nilai_data) ? $nilai_data : []),
+    array_keys(is_array($capaian_data) ? $capaian_data : []),
+    array_keys(is_array($input['kokurikuler'] ?? null) ? $input['kokurikuler'] : []),
+    array_keys(is_array($input['ekskul'] ?? null) ? $input['ekskul'] : []),
+    array_keys(is_array($input['catatan'] ?? null) ? $input['catatan'] : []),
+    array_keys(is_array($input['ketidakhadiran'] ?? null) ? $input['ketidakhadiran'] : [])
+));
+if ($submitted_ids) {
+    $check_student = $conn->prepare("SELECT id FROM siswa WHERE rombel_id=? AND status='aktif' AND id=?");
+    if (!$check_student) { http_response_code(500); echo json_encode(['success' => false, 'error' => 'Gagal validasi siswa']); exit; }
+    foreach ($submitted_ids as $submitted_id) {
+        $submitted_id = intval($submitted_id);
+        if ($submitted_id <= 0) continue;
+        $check_student->bind_param('ii', $rombel_id, $submitted_id);
+        $check_student->execute();
+        if ($check_student->get_result()->num_rows === 0) {
+            $check_student->close();
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Siswa tidak termasuk rombel yang dipilih']);
+            exit;
+        }
+    }
+    $check_student->close();
 }
 
 $saved = 0;
@@ -196,7 +229,8 @@ try {
                     $upd_cp->execute();
                 } else {
                     if ($has_siswa_col) {
-                        $ins_cp->bind_param("iiisss", $use_sw, $rombel_id, $jab_cp, $ta_id, $text, $status, $ket_belum);
+                        $use_sw = null;
+                        $ins_cp->bind_param("iiiisss", $use_sw, $rombel_id, $jab_cp, $ta_id, $text, $status, $ket_belum);
                     } else {
                         $ins_cp->bind_param("iiisss", $rombel_id, $jab_cp, $ta_id, $text, $status, $ket_belum);
                     }
