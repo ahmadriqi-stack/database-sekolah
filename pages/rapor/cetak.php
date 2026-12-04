@@ -415,7 +415,8 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
         <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?>
     </div>
 
-    <!-- ═══ KOKURIKULER — deskripsi gabungan ═══ -->
+    <!-- ═══ KOKURIKULER — deskripsi gabungan (pindah halaman) ═══ -->
+    <div class="page-break"></div>
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
 
