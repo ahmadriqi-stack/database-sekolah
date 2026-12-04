@@ -263,23 +263,22 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rapor — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
-        @page { size: legal; margin: 12mm 15mm; }
-@page :right {
-    @bottom-right {
-        content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. " counter(page);
-        font-size: 9pt;
-        color: #555;
-        font-style: italic;
-    }
-}
-@page :left {
-    @bottom-left {
-        content: "<?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?> — Hal. " counter(page);
-        font-size: 9pt;
-        color: #555;
-        font-style: italic;
-    }
-}
+        @page { size: 210mm 330mm; margin: 12mm 15mm; }
+        .page-footer {
+            position: fixed;
+            bottom: 0;
+            left: 15mm;
+            right: 15mm;
+            text-align: center;
+            font-size: 9pt;
+            color: #555;
+            font-style: italic;
+            padding-top: 4px;
+            border-top: 1px solid #ccc;
+        }
+        .page-footer::after {
+            content: " — Hal. " counter(page);
+        }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body {
             font-family: 'Times New Roman', Times, serif;
@@ -338,6 +337,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
 </head>
 <body>
 <div class="container">
+    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?></div>
     <div class="no-print">
         <a href="<?= base_url('/pages/rapor/index.php') ?>" class="btn-back">← Kembali</a>
         <button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
@@ -435,6 +435,7 @@ $nama_sekolah = $sekolah['nama_sekolah'] ?? 'SMPIT SALSABILA';
     <div class="page-break"></div>
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
+    <div class="page-footer"><?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?></div>
 
     <!-- ═══ EKSTRAKURIKULER ═══ -->
     <div class="sec">EKSTRAKURIKULER</div>
