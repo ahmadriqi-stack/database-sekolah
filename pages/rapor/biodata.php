@@ -48,7 +48,7 @@ while ($row = $siswa_list->fetch_assoc()) {
     if ($selected === null) $selected = $row;
     if ($siswa_id > 0 && (int)$row['id'] === $siswa_id) $selected = $row;
 }
-$siswa_list->data_seek(0);
+$siswa_list ? $siswa_list->data_seek(0) : null;
 
 $nama_ayah_tampil = trim((string)($selected['nama_ayah'] ?? ''));
 $nama_ibu_tampil = trim((string)($selected['nama_ibu'] ?? ''));

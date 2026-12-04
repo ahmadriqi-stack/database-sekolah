@@ -40,9 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $hasDoubleExt = count($nameParts) > 2 && in_array(strtolower($nameParts[count($nameParts) - 2]), ['php', 'phtml', 'php5', 'pht', 'cgi', 'pl', 'py']);
 
         // Validasi MIME type menggunakan finfo
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime = finfo_file($finfo, $_FILES['foto']['tmp_name']);
-        finfo_close($finfo);
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['foto']['tmp_name']);
 
         // Validasi ekstensi, MIME type, ukuran, dan double extension
         if ($hasDoubleExt) {

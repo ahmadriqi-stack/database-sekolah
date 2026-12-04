@@ -25,9 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
         $allowedMime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
         $ext = strtolower(pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION));
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mimeType = finfo_file($finfo, $_FILES['logo']['tmp_name']);
-        finfo_close($finfo);
+        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['logo']['tmp_name']);
 
         if (in_array($ext, $allowed) && in_array($mimeType, $allowedMime) && $_FILES['logo']['size'] <= 2048000) {
             $baseName = strtolower(pathinfo($_FILES['logo']['name'], PATHINFO_FILENAME));

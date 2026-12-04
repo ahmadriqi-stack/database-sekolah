@@ -186,7 +186,7 @@ $temp_akun = $akun_guru;
 while ($a = $temp_akun->fetch_assoc()) {
     if ($a['status'] == 'aktif') $akun_aktif++; else $akun_nonaktif++;
 }
-$akun_guru->data_seek(0);
+$akun_guru ? $akun_guru->data_seek(0) : null;
 $belum_akun = $guru_belum_akun->num_rows;
 ?>
 
@@ -461,7 +461,7 @@ if (isset($_SESSION['_reset_password_flash'])) {
                         <select name="guru_id" class="form-select" required>
                             <option value="">-- Pilih Guru --</option>
                             <?php
-                            $guru_belum_akun->data_seek(0);
+                            $guru_belum_akun ? $guru_belum_akun->data_seek(0) : null;
                             while ($g = $guru_belum_akun->fetch_assoc()): ?>
                                 <option value="<?= $g['id'] ?>"><?= e($g['nama_lengkap']) ?> (<?= e($g['nip'] ?? '-') ?>)</option>
                             <?php endwhile; ?>

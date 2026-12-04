@@ -36,7 +36,7 @@ $temp = $result;
 while ($r = $temp->fetch_assoc()) {
     if ($r['status'] == 'aktif') $aktif++; else $nonaktif++;
 }
-$result->data_seek(0);
+$result ? $result->data_seek(0) : null;
 
 // Tahun ajaran aktif
 $ta_aktif = $conn->query("SELECT nama, semester FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();

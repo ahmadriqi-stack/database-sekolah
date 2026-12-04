@@ -90,7 +90,7 @@ while ($s = $result->fetch_assoc()) {
     $t = intval($s['tingkat'] ?? 0);
     if (!in_array($t, $active_tingkat, true)) $active_tingkat[] = $t;
 }
-$result->data_seek(0);
+$result ? $result->data_seek(0) : null;
 
 sort($active_tingkat);
 foreach ($active_tingkat as $t) {

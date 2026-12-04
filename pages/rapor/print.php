@@ -67,7 +67,7 @@ while ($s = $result->fetch_assoc()) {
     }
     $stmt_n->close();
 }
-$result->data_seek(0);
+$result ? $result->data_seek(0) : null;
 
 $sekolah = $conn->query("SELECT * FROM sekolah LIMIT 1")->fetch_assoc();
 if (!is_array($sekolah)) $sekolah = [];

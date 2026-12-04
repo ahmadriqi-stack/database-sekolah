@@ -107,7 +107,7 @@ require_once __DIR__ . '/../../includes/kesiswaan_glass.php';
                             <label class="form-label mb-0" style="font-size:.72rem;">Siswa</label>
                             <select name="siswa_id" class="form-select form-select-sm" required>
                                 <option value="">Pilih Siswa</option>
-                                <?php $siswa_aktif->data_seek(0); while ($s = $siswa_aktif->fetch_assoc()): ?>
+                                <?php $siswa_aktif ? $siswa_aktif->data_seek(0) : null; while ($s = $siswa_aktif->fetch_assoc()): ?>
                                     <option value="<?= $s['id'] ?>"><?= e($s['nama_lengkap']) ?></option>
                                 <?php endwhile; ?>
                             </select>

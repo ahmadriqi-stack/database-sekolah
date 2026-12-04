@@ -9,6 +9,7 @@ $bulan = $_GET['bulan'] ?? date('Y-m');
 if (!is_string($bulan) || !preg_match('/^\d{4}-\d{2}$/', $bulan)) {
     $bulan = date('Y-m');
 }
+// $bulan tervalidasi regex — aman untuk prepared statement
 
 $stmt_poin = $conn->prepare("SELECT s.nama_lengkap, SUM(CASE WHEN p.jenis='pelanggaran' THEN p.poin ELSE 0 END) as pelanggaran, SUM(CASE WHEN p.jenis='penghargaan' THEN p.poin ELSE 0 END) as penghargaan FROM siswa s LEFT JOIN kesiswaan_poin p ON p.siswa_id=s.id AND DATE_FORMAT(p.tanggal, '%Y-%m')=? WHERE s.status='aktif' GROUP BY s.id ORDER BY s.nama_lengkap");
 $stmt_poin->bind_param("s", $bulan);

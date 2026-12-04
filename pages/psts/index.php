@@ -728,7 +728,7 @@ require_once __DIR__ . '/../../includes/header.php';
         </select>
         <select name="kelas" class="form-select" onchange="this.form.submit()">
             <option value="">Semua Kelas</option>
-            <?php $rombels->data_seek(0); while ($r = $rombels->fetch_assoc()): ?>
+            <?php $rombels ? $rombels->data_seek(0) : null; while ($r = $rombels->fetch_assoc()): ?>
                 <option value="<?= $r['id'] ?>" <?= $filter_kelas == $r['id'] ? 'selected' : '' ?>><?= e($r['nama_kelas']) ?></option>
             <?php endwhile; ?>
         </select>

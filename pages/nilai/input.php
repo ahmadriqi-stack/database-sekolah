@@ -49,7 +49,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $upd = $conn->prepare("UPDATE nilai SET uas=?, nilai_akhir=?, predikat=?, tahun_ajaran_id=? WHERE id=?");
     $ins = $conn->prepare("INSERT INTO nilai (siswa_id, jabatan_id, rombel_id, tugas, uts, uas, nilai_akhir, predikat, tahun_ajaran_id) VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?)");
     if (!$cek || !$upd || !$ins) {
-        set_flash('danger', 'Gagal menyiapkan query nilai: ' . $conn->error);
+        error_log('nilai/input prepare gagal: ' . $conn->error);
+        set_flash('danger', 'Gagal menyiapkan query nilai. Silakan coba lagi.');
         redirect(base_url('/pages/nilai/input.php'));
     }
     foreach ($nilai_data as $siswa_id => $subjects) {
@@ -1298,7 +1299,7 @@ body::before {
         </label>
         <select name="kelas" class="form-select" style="width:auto;" required>
             <option value="">-- Pilih Kelas --</option>
-            <?php $rombels->data_seek(0); while ($r = $rombels->fetch_assoc()): ?>
+            <?php $rombels ? $rombels->data_seek(0) : null; while ($r = $rombels->fetch_assoc()): ?>
                 <option value="<?= $r['id'] ?>" <?= $rombel_id == $r['id'] ? 'selected' : '' ?>><?= e($r['nama_kelas']) ?></option>
             <?php endwhile; ?>
         </select>
@@ -1430,7 +1431,7 @@ body::before {
                             <th style="width:55px;">NIS</th>
                             <th style="min-width:140px; text-align:left;">Nama Siswa</th>
                             <?php
-                            $all_jabatans->data_seek(0);
+                            $all_jabatans ? $all_jabatans->data_seek(0) : null;
                             $subjects_to_show = [];
                             while ($j = $all_jabatans->fetch_assoc()) {
                                 // Saring mapel per tingkat kelas (Seni Rupa k7, Prakarya k8–9)
@@ -1659,7 +1660,7 @@ body::before {
                 </div>
 
                 <?php
-                $all_jabatans->data_seek(0);
+                $all_jabatans ? $all_jabatans->data_seek(0) : null;
                 $subjects_all = [];
                 while ($j = $all_jabatans->fetch_assoc()) {
                     if (!jabatan_tingkat_match($j['tingkat'] ?? 0, $tingkat_kelas)) continue;

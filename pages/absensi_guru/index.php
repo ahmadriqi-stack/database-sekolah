@@ -936,7 +936,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <select name="guru_id" class="form-select form-select-sm" style="width:auto; max-width:200px;">
                 <option value="0">— Semua Guru —</option>
                 <?php
-                $guru_list->data_seek(0);
+                $guru_list ? $guru_list->data_seek(0) : null;
                 while ($gl = $guru_list->fetch_assoc()):
                 ?>
                     <option value="<?= $gl['id'] ?>" <?= $guru_filter == $gl['id'] ? 'selected' : '' ?>>

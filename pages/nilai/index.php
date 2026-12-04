@@ -447,13 +447,13 @@ body::before {
         </label>
         <select name="kelas" class="form-select" style="width:auto;">
             <option value="">Semua Kelas</option>
-            <?php $rombels->data_seek(0); while ($r = $rombels->fetch_assoc()): ?>
+            <?php $rombels ? $rombels->data_seek(0) : null; while ($r = $rombels->fetch_assoc()): ?>
                 <option value="<?= $r['id'] ?>" <?= $filter_kelas == $r['id'] ? 'selected' : '' ?>><?= e($r['nama_kelas']) ?></option>
             <?php endwhile; ?>
         </select>
         <select name="jabatan" class="form-select" style="width:auto;">
             <option value="">Semua Mapel</option>
-            <?php $jabatans->data_seek(0); while ($j = $jabatans->fetch_assoc()): ?>
+            <?php $jabatans ? $jabatans->data_seek(0) : null; while ($j = $jabatans->fetch_assoc()): ?>
                 <option value="<?= $j['id'] ?>" <?= $filter_jabatan == $j['id'] ? 'selected' : '' ?>><?= e($j['nama_jabatan']) ?></option>
             <?php endwhile; ?>
         </select>

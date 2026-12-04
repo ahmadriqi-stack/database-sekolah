@@ -66,9 +66,9 @@ if ($tahun_awal_ta > 0) {
     if ($semester_ta === 'Ganjil') { $b_awal = "$tahun_awal_ta-07-01"; $b_akhir = "$tahun_awal_ta-12-31"; }
     else { $b_awal = ($tahun_awal_ta + 1) . "-01-01"; $b_akhir = ($tahun_awal_ta + 1) . "-06-30"; }
     $siswa_ids = [];
-    $result->data_seek(0);
+    $result ? $result->data_seek(0) : null;
     while ($r_ids = $result->fetch_assoc()) $siswa_ids[] = intval($r_ids['id']);
-    $result->data_seek(0);
+    $result ? $result->data_seek(0) : null;
     if ($siswa_ids) {
         $in_ph = implode(',', array_fill(0, count($siswa_ids), '?'));
         $abs_q = $conn->prepare("SELECT siswa_id, SUM(status='sakit') AS sakit, SUM(status='izin') AS izin, SUM(status='alpha') AS alpha FROM absensi_siswa WHERE siswa_id IN ($in_ph) AND tanggal BETWEEN ? AND ? GROUP BY siswa_id");
@@ -756,7 +756,7 @@ require_once __DIR__ . '/../../includes/header.php';
         <form method="GET" class="d-flex gap-2 align-items-center flex-wrap m-0">
             <select name="kelas" class="form-select form-select-sm" style="width:auto;">
                 <option value="">Semua Kelas</option>
-                <?php $rombels->data_seek(0); while ($r = $rombels->fetch_assoc()): ?>
+                <?php $rombels ? $rombels->data_seek(0) : null; while ($r = $rombels->fetch_assoc()): ?>
                     <option value="<?= $r['id'] ?>" <?= $filter_kelas == $r['id'] ? 'selected' : '' ?>><?= e($r['nama_kelas']) ?></option>
                 <?php endwhile; ?>
             </select>

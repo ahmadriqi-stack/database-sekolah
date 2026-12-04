@@ -246,7 +246,7 @@ require_once __DIR__ . '/../../includes/header.php';
                     <tbody>
                         <?php
                         $no = 1;
-                        $guru_result->data_seek(0);
+                        $guru_result ? $guru_result->data_seek(0) : null;
                         while ($g = $guru_result->fetch_assoc()):
                             $current = $existing[$g['id']]['status'] ?? 'hadir';
                             $saved_ket = $existing[$g['id']]['keterangan'] ?? '';

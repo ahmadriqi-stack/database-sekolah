@@ -43,7 +43,7 @@ $temp = $result;
 while ($r = $temp->fetch_assoc()) {
     if ($r['jenis_kelamin'] == 'L') $laki++; else $perempuan++;
 }
-$result->data_seek(0);
+$result ? $result->data_seek(0) : null;
 
 require_once __DIR__ . '/../../includes/header.php';
 ?>

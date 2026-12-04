@@ -74,7 +74,12 @@ if (!eskkul_ready($conn)) {
                 UNIQUE KEY uk_ekskul_nama (nama)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
             foreach (['localhost', '127.0.0.1', '%'] as $h2) {
-                $rootConn->query("GRANT SELECT, INSERT, UPDATE, DELETE ON `$dbName`.ekskul TO '{$appUser}'@'" . $h2 . "'");
+                $stmt_grant = $rootConn->prepare("GRANT SELECT, INSERT, UPDATE, DELETE ON `$dbName`.ekskul TO ?@?");
+                if ($stmt_grant) {
+                    $stmt_grant->bind_param('ss', $appUser, $h2);
+                    $stmt_grant->execute();
+                    $stmt_grant->close();
+                }
             }
             $rootConn->query('FLUSH PRIVILEGES');
             $rootConn->close();

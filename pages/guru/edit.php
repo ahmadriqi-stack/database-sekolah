@@ -93,9 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (count($nameParts) > 2 && in_array(strtolower($nameParts[count($nameParts) - 2]), ['php', 'phtml', 'php5', 'pht', 'cgi', 'pl', 'py'])) {
                 $error = 'Nama file tidak diizinkan!';
             } else {
-                $finfo = finfo_open(FILEINFO_MIME_TYPE);
-                $mime = finfo_file($finfo, $_FILES['foto']['tmp_name']);
-                finfo_close($finfo);
+                $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['foto']['tmp_name']);
 
                 if (!in_array($ext, $allowedExts)) {
                     $error = 'Format file tidak didukung! Gunakan: ' . implode(', ', $allowedExts);

@@ -281,8 +281,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     '/\bINTO\s+(OUTFILE|DUMPFILE)\b/i',
                     '/\bINTO\s+@/i',
                     '/\bINFORMATION_SCHEMA\b/i',
-                    '/\bmysql\.user\b/i',
-                    '/\bsys\.\b/i',
+                    '/\bmysql\.\w+/i',
+                    '/\bsys\.\w+/i',
+                    '/\bperformance_schema\b/i',
                 ];
                 $isBlocked = false;
                 foreach ($blockedPatterns as $pattern) {
@@ -935,12 +936,14 @@ if (_currentAction === 'browse' && _dbTable) {
 
                 if (newVal !== origVal) {
                     pendingChanges[key] = { pk, col, val: newVal, orig: origVal };
-                    this.innerHTML = newVal || '<span class="text-muted fst-italic">kosong</span>';
+                    this.textContent = newVal || 'kosong';
+                    if (!newVal) { this.innerHTML = '<span class="text-muted fst-italic">kosong</span>'; }
                     this.style.background = '#fef3c7';
                     this.style.borderBottom = '2px solid #f59e0b';
                     this.title = 'Diubah: "' + origVal + '" → "' + newVal + '"';
                 } else {
-                    this.innerHTML = origVal || '<span class="text-muted fst-italic">kosong</span>';
+                    this.textContent = origVal || 'kosong';
+                    if (!origVal) { this.innerHTML = '<span class="text-muted fst-italic">kosong</span>'; }
                     this.style.background = '';
                     this.style.borderBottom = '';
                     this.title = 'Klik dua kali untuk edit: ' + origVal;
