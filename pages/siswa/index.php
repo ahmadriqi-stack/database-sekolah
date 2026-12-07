@@ -5,6 +5,7 @@ require_guru_or_admin();
 
 // Tahun ajaran aktif
 $ta_aktif = $conn->query("SELECT nama, semester FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();
+$is_admin = get_user_role() === 'admin';
 
 // Filter
 $filter_kelas = intval($_GET['kelas'] ?? 0);
@@ -13,7 +14,13 @@ $search = $_GET['search'] ?? '';
 // Query
 $sql = "SELECT s.*, r.nama_kelas, r.tingkat FROM siswa s LEFT JOIN rombel r ON s.rombel_id=r.id WHERE 1=1";
 $params = [];
-$types = '';
+if (!$is_admin) {
+    $sql .= " AND r.wali_kelas_id = ?";
+    $params[] = intval(get_current_guru_id());
+    $types = 'i';
+} else {
+    $types = '';
+}
 
 if ($filter_kelas) {
     $sql .= " AND s.rombel_id = ?";
@@ -41,7 +48,15 @@ if ($types) {
 }
 
 // Daftar rombel untuk filter
-$rombels = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas");
+if ($is_admin) {
+    $rombels = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas");
+} else {
+    $rombels = $conn->prepare("SELECT id, nama_kelas, tingkat FROM rombel WHERE wali_kelas_id=? ORDER BY tingkat, nama_kelas");
+    $guru_id = intval(get_current_guru_id());
+    $rombels->bind_param('i', $guru_id);
+    $rombels->execute();
+    $rombels = $rombels->get_result();
+}
 
 // Stats — efficient COUNT query terpisah
 $total_siswa = $result->num_rows;
@@ -256,6 +271,7 @@ $avatarColors = [
                 <a href="<?= base_url('/index.php') ?>" class="btn btn-outline-light">
                     <i class="bi bi-arrow-left me-1"></i> Kembali
                 </a>
+                <?php if ($is_admin): ?>
                 <a href="<?= base_url('/pages/siswa/import_8355.php') ?>" class="btn btn-outline-light">
                     <i class="bi bi-upload me-1"></i> Import 8355
                 </a>
@@ -265,12 +281,15 @@ $avatarColors = [
                 <a href="<?= base_url('/pages/siswa/export.php') ?>" class="btn btn-outline-light">
                     <i class="bi bi-download me-1"></i> Export
                 </a>
+                <?php endif; ?>
                 <a href="<?= base_url('/pages/siswa/tambah.php') ?>" class="btn btn-warning">
                     <i class="bi bi-plus-circle me-1"></i> Tambah Siswa
                 </a>
+                <?php if ($is_admin): ?>
                 <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#hapusSemuaModal">
                     <i class="bi bi-trash3 me-1"></i> Hapus Semua
                 </button>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -395,11 +414,13 @@ $avatarColors = [
                         <div class="siswa-aksi">
                             <a href="detail.php?id=<?= $row['id'] ?>" class="btn btn-outline-info" title="Detail"><i class="bi bi-eye"></i></a>
                             <a href="edit.php?id=<?= $row['id'] ?>" class="btn btn-outline-warning" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <?php if ($is_admin): ?>
                             <form method="POST" action="hapus.php" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus <?= e($row['nama_lengkap']) ?>?')">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="id" value="<?= $row['id'] ?>">
                                 <button type="submit" class="btn btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                             </form>
+                            <?php endif; ?>
                         </div>
                     </td>
                 </tr>

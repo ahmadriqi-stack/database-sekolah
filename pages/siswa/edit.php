@@ -1,8 +1,8 @@
 <?php
 $page_title = 'Ubah Siswa';
 require_once __DIR__ . '/../../includes/auth.php';
-// Tambah/ubah data siswa: admin saja (guru hanya baca/cetak)
-require_admin();
+require_guru_or_admin();
+$is_admin = get_user_role() === 'admin';
 
 $id = intval($_GET['id'] ?? 0);
 if (!$id) redirect(base_url('/pages/siswa/index.php'));
@@ -17,8 +17,21 @@ if (!$siswa) {
     set_flash('danger', 'Data siswa tidak ditemukan!');
     redirect(base_url('/pages/siswa/index.php'));
 }
+if (!$is_admin && !is_wali_kelas($conn, intval($siswa['rombel_id']))) {
+    set_flash('danger', 'Akses ditolak — Anda bukan wali kelas siswa ini.');
+    redirect(base_url('/pages/siswa/index.php'));
+    exit;
+}
 
-$rombels = $conn->query("SELECT id, nama_kelas FROM rombel ORDER BY tingkat, nama_kelas");
+if ($is_admin) {
+    $rombels = $conn->query("SELECT id, nama_kelas FROM rombel ORDER BY tingkat, nama_kelas");
+} else {
+    $rombels = $conn->prepare("SELECT id, nama_kelas FROM rombel WHERE wali_kelas_id=? ORDER BY tingkat, nama_kelas");
+    $guru_id = intval(get_current_guru_id());
+    $rombels->bind_param('i', $guru_id);
+    $rombels->execute();
+    $rombels = $rombels->get_result();
+}
 $error = '';
 
 // Proses form
@@ -41,11 +54,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $no_hp = mb_substr(preg_replace('/[^0-9+\-\s]/', '', trim($_POST['no_hp'] ?? '')), 0, 20);
     $nama_ortu = mb_substr(trim($_POST['nama_ortu'] ?? ''), 0, 100);
     $no_hp_ortu = mb_substr(preg_replace('/[^0-9+\-\s]/', '', trim($_POST['no_hp_ortu'] ?? '')), 0, 20);
-    $rombel_id = $_POST['rombel_id'] ?: null;
+    $rombel_id = intval($_POST['rombel_id'] ?? 0) ?: null;
     $status = $_POST['status'] ?? 'aktif';
 
     if (empty($nama) || empty($jk)) {
         $error = 'Nama lengkap dan jenis kelamin harus diisi!';
+    } elseif (!$is_admin && (!$rombel_id || !is_wali_kelas($conn, $rombel_id))) {
+        $error = 'Akses ditolak — rombel bukan wilayah wali kelas Anda.';
     } else {
         $nama_ayah = mb_substr(trim($_POST['nama_ayah'] ?? ''), 0, 100);
         $nama_ibu = mb_substr(trim($_POST['nama_ibu'] ?? ''), 0, 100);
