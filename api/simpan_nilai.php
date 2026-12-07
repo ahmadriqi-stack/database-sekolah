@@ -47,17 +47,16 @@ if (!$rombel_id || !$ta_id) {
     exit;
 }
 
-// Privilege: admin dan guru boleh menyimpan nilai/capaian; guru hanya wali rombel
+// Guru mapel boleh menyimpan nilai mata pelajaran; data rapor tetap wali/admin.
 $is_admin = (get_user_role() === 'admin');
 if (!$is_admin && get_user_role() !== 'guru') {
     http_response_code(403);
     echo json_encode(['success' => false, 'error' => 'Akses ditolak']);
     exit;
 }
-if (!$is_admin && !is_wali_kelas($conn, $rombel_id)) {
-    http_response_code(403);
-    echo json_encode(['success' => false, 'error' => 'Anda bukan wali kelas rombel ini']);
-    exit;
+$can_edit_rapor = $is_admin || is_wali_kelas($conn, $rombel_id);
+if (!$can_edit_rapor) {
+    $capaian_data = [];
 }
 
 // Semua ID siswa dalam payload wajib aktif dan berada di rombel yang diminta.
@@ -143,7 +142,7 @@ try {
     $upd_stmt->close();
 
     // ── Capaian Pembelajaran per siswa × mapel ──
-    if (!empty($capaian_data) && is_array($capaian_data)) {
+    if ($can_edit_rapor && !empty($capaian_data) && is_array($capaian_data)) {
         $cp_cols = function_exists('capaian_existing_columns') ? capaian_existing_columns($conn) : [];
         $has_siswa_col = in_array('siswa_id', $cp_cols, true);
         $cp_per_siswa = $has_siswa_col
@@ -249,7 +248,7 @@ try {
     $ekskul_data = is_array($input['ekskul'] ?? null) ? $input['ekskul'] : [];
     $catatan_data = is_array($input['catatan'] ?? null) ? $input['catatan'] : [];
     $saved_rapor = 0;
-    if ($kokurikuler_data || $ekskul_data || $catatan_data) {
+    if ($can_edit_rapor && ($kokurikuler_data || $ekskul_data || $catatan_data)) {
         // Hanya siswa yang benar-benar dikirim di payload — jangan sentuh siswa lain
         // (payload parsial dulu menyapu kolom jadi '' untuk siswa yang tidak dikirim)
         $aktif = [];
@@ -324,7 +323,7 @@ try {
     // ── Ketidakhadiran manual (total hari sakit/izin/alpha per siswa → absensi_siswa) ──
     $kh_data = is_array($input['ketidakhadiran'] ?? null) ? $input['ketidakhadiran'] : [];
     $saved_absensi = 0;
-    if ($kh_data) {
+    if ($can_edit_rapor && $kh_data) {
         if (!function_exists('absensi_apply_totals')) {
             error_log('simpan_nilai: absensi_apply_totals tidak tersedia');
         } else {
