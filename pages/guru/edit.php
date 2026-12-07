@@ -166,6 +166,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 
+<style>
+.guru-edit-page {
+    --glass-bg: rgba(255,255,255,.68);
+    --glass-border: rgba(255,255,255,.72);
+    --ink: #172554;
+    min-height: calc(100vh - 90px);
+    padding: 1rem;
+    border-radius: 28px;
+    background:
+        radial-gradient(circle at 8% 5%, rgba(129,140,248,.28), transparent 34%),
+        radial-gradient(circle at 92% 12%, rgba(45,212,191,.22), transparent 30%),
+        linear-gradient(135deg, #eef2ff 0%, #f8fafc 48%, #ecfeff 100%);
+}
+.guru-edit-page .glass-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 18px 55px rgba(30,41,59,.12), inset 0 1px 0 rgba(255,255,255,.7);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 22px;
+}
+.guru-edit-page .page-header {
+    margin: 1rem 0 1.25rem;
+    padding: 1.25rem 1.5rem;
+    color: var(--ink);
+}
+.guru-edit-page .page-header h4 { margin: 0; font-weight: 800; letter-spacing: -.02em; }
+.guru-edit-page .form-card { padding: clamp(1rem, 2vw, 2rem); }
+.guru-edit-page .section-title {
+    display: flex; align-items: center; gap: .5rem;
+    margin: .5rem 0 .8rem; color: #3730a3; font-weight: 800;
+}
+.guru-edit-page hr { border-color: rgba(99,102,241,.18); opacity: 1; }
+.guru-edit-page .form-control,
+.guru-edit-page .form-select {
+    background: rgba(255,255,255,.58);
+    border-color: rgba(148,163,184,.42);
+    border-radius: 12px;
+    color: #172554;
+}
+.guru-edit-page .form-control:focus,
+.guru-edit-page .form-select:focus {
+    background: rgba(255,255,255,.9);
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99,102,241,.13);
+}
+.guru-edit-page .form-label { color: #334155; font-weight: 600; }
+.guru-edit-page .photo-panel {
+    padding: 1rem; border-radius: 18px;
+    background: rgba(255,255,255,.42);
+    border: 1px solid rgba(255,255,255,.7);
+}
+.guru-edit-page .action-row { border-top: 1px solid rgba(99,102,241,.16); padding-top: 1.25rem; }
+.guru-edit-page .btn { border-radius: 12px; font-weight: 700; }
+@media (max-width: 576px) {
+    .guru-edit-page { padding: .5rem; border-radius: 18px; }
+    .guru-edit-page .page-header { padding: 1rem; }
+}
+</style>
+
+<div class="guru-edit-page">
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="<?= base_url('/index.php') ?>">Dashboard</a></li>
@@ -192,14 +253,13 @@ require_once __DIR__ . '/../../includes/header.php';
     </div>
 <?php endif; ?>
 
-<div class="card">
-    <div class="card-body">
-        <form method="POST" enctype="multipart/form-data" novalidate>
+<div class="glass-panel form-card">
+    <form method="POST" enctype="multipart/form-data" novalidate>
             <?= csrf_field() ?>
             <div class="row g-3">
 
                 <!-- Foto -->
-                <div class="col-md-2">
+                <div class="col-md-2 photo-panel">
                     <label class="form-label fw-bold">Foto</label>
                     <div class="text-center mb-2">
                         <?php if (!empty($guru['foto']) && file_exists(__DIR__ . '/../../' . $guru['foto'])): ?>
@@ -224,7 +284,7 @@ require_once __DIR__ . '/../../includes/header.php';
 
                 <div class="col-md-10">
                     <!-- Identitas -->
-                    <h6 class="fw-bold text-primary"><i class="bi bi-person-badge me-1"></i> Identitas</h6><hr>
+                    <h6 class="section-title"><i class="bi bi-person-badge"></i> Identitas</h6><hr>
                     <div class="row g-3">
                         <div class="col-md-3">
                             <label class="form-label">NIY</label>
@@ -271,7 +331,7 @@ require_once __DIR__ . '/../../includes/header.php';
                     </div>
 
                     <!-- Kontak -->
-                    <h6 class="fw-bold text-primary mt-3"><i class="bi bi-telephone me-1"></i> Kontak</h6><hr>
+                    <h6 class="section-title mt-3"><i class="bi bi-telephone"></i> Kontak</h6><hr>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Alamat</label>
@@ -285,7 +345,7 @@ require_once __DIR__ . '/../../includes/header.php';
                     </div>
 
                     <!-- Keahlian -->
-                    <h6 class="fw-bold text-primary mt-3"><i class="bi bi-book me-1"></i> Keahlian</h6><hr>
+                    <h6 class="section-title mt-3"><i class="bi bi-book"></i> Keahlian</h6><hr>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Mata Pelajaran</label>
@@ -298,7 +358,7 @@ require_once __DIR__ . '/../../includes/header.php';
                     </div>
 
                     <!-- Keluarga -->
-                    <h6 class="fw-bold text-primary mt-3"><i class="bi bi-heart me-1"></i> Keluarga</h6><hr>
+                    <h6 class="section-title mt-3"><i class="bi bi-heart"></i> Keluarga</h6><hr>
                     <div class="row g-3">
                         <div class="col-md-3">
                             <label class="form-label">Status Kawin</label>
@@ -328,7 +388,7 @@ require_once __DIR__ . '/../../includes/header.php';
                     </div>
 
                     <!-- Rekening -->
-                    <h6 class="fw-bold text-primary mt-3"><i class="bi bi-bank me-1"></i> Rekening</h6><hr>
+                    <h6 class="section-title mt-3"><i class="bi bi-bank"></i> Rekening</h6><hr>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Nama Bank</label>
@@ -357,7 +417,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 </div>
             </div>
         </form>
-    </div>
+</div>
 </div>
 
 <script>
@@ -406,5 +466,7 @@ function previewGuruFoto(input) {
     </div>
 </div>
 <?php endif; ?>
+
+</div>
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>
