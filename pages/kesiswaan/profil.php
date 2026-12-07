@@ -12,6 +12,7 @@ $search = $_GET['search'] ?? '';
 $sql = "SELECT s.*, r.nama_kelas, r.tingkat FROM siswa s LEFT JOIN rombel r ON s.rombel_id=r.id WHERE 1=1";
 $params = [];
 $types = '';
+if (get_user_role() !== 'admin') { $sql .= " AND r.wali_kelas_id=?"; $params[] = get_current_guru_id(); $types .= 'i'; }
 if ($filter_kelas) { $sql .= " AND s.rombel_id = ?"; $params[] = $filter_kelas; $types .= 'i'; }
 if ($filter_status) { $sql .= " AND s.status = ?"; $params[] = $filter_status; $types .= 's'; }
 if ($search) {
@@ -28,7 +29,9 @@ if ($types) {
     $result = $conn->query($sql);
 }
 $total_hasil = $result->num_rows;
-$kelas_list = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas");
+$kelas_list = get_user_role() === 'admin'
+    ? $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas")
+    : $conn->query("SELECT id, nama_kelas, tingkat FROM rombel WHERE wali_kelas_id=" . intval(get_current_guru_id()) . " ORDER BY tingkat, nama_kelas");
 
 require_once __DIR__ . '/../../includes/header.php';
 require_once __DIR__ . '/../../includes/kesiswaan_glass.php';

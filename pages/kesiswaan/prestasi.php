@@ -9,6 +9,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     if (($_POST['aksi'] ?? '') === 'prestasi') {
         $siswa_id = intval($_POST['siswa_id'] ?? 0);
+        $siswa_scope = fetch_one($conn, "SELECT rombel_id FROM siswa WHERE id=? AND status='aktif'", [$siswa_id], "i");
+        if (!$siswa_scope || (get_user_role() !== 'admin' && !is_wali_kelas($conn, intval($siswa_scope['rombel_id'])))) {
+            set_flash('danger', 'Akses ditolak — Anda bukan wali kelas siswa ini.');
+            redirect(base_url('/pages/kesiswaan/prestasi.php'));
+            exit;
+        }
         $jenis = $_POST['jenis'] ?? 'akademik';
         $nama_prestasi = trim($_POST['nama_prestasi'] ?? '');
         $tingkat = $_POST['tingkat'] ?? 'sekolah';
@@ -23,8 +29,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(base_url('/pages/kesiswaan/prestasi.php'));
 }
 
-$prestasi_list = $conn->query("SELECT p.*, s.nama_lengkap FROM kesiswaan_prestasi p LEFT JOIN siswa s ON p.siswa_id=s.id ORDER BY p.tanggal DESC LIMIT 50");
-$siswa_aktif = $conn->query("SELECT id, nama_lengkap, nis FROM siswa WHERE status='aktif' ORDER BY nama_lengkap");
+if (get_user_role() === 'admin') {
+    $prestasi_list = $conn->query("SELECT p.*, s.nama_lengkap FROM kesiswaan_prestasi p LEFT JOIN siswa s ON p.siswa_id=s.id ORDER BY p.tanggal DESC LIMIT 50");
+    $siswa_aktif = $conn->query("SELECT id, nama_lengkap, nis FROM siswa WHERE status='aktif' ORDER BY nama_lengkap");
+} else {
+    $guru_id = get_current_guru_id();
+    $prestasi_stmt = $conn->prepare("SELECT p.*, s.nama_lengkap FROM kesiswaan_prestasi p JOIN siswa s ON p.siswa_id=s.id JOIN rombel r ON s.rombel_id=r.id WHERE r.wali_kelas_id=? ORDER BY p.tanggal DESC LIMIT 50");
+    $prestasi_stmt->bind_param("i", $guru_id);
+    $prestasi_stmt->execute();
+    $prestasi_list = $prestasi_stmt->get_result();
+    $siswa_stmt = $conn->prepare("SELECT s.id, s.nama_lengkap, s.nis FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.status='aktif' AND r.wali_kelas_id=? ORDER BY s.nama_lengkap");
+    $siswa_stmt->bind_param("i", $guru_id);
+    $siswa_stmt->execute();
+    $siswa_aktif = $siswa_stmt->get_result();
+}
 $ekskul_list = $conn->query("SELECT e.*, (SELECT COUNT(*) FROM ekskul_jadwal j WHERE j.ekskul_id=e.id AND j.tanggal >= CURDATE()) as jadwal_aktif FROM ekskul e WHERE e.is_aktif=1 ORDER BY e.nama");
 if (!$ekskul_list) $ekskul_list = null;
 $prestasi_count = $prestasi_list->num_rows;

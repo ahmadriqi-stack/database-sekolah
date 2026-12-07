@@ -89,8 +89,20 @@ function get_client_ip() {
  * Ambil guru_id dari users.referensi_id (login guru)
  */
 function get_current_guru_id() {
+    global $conn;
     if (!isset($_SESSION['user_id'])) {
         return 0;
+    }
+    if (!isset($_SESSION['_guru_id']) && isset($conn) && $conn instanceof mysqli) {
+        $stmt = $conn->prepare("SELECT referensi_id FROM users WHERE id=? AND role='guru'");
+        if ($stmt) {
+            $user_id = intval($_SESSION['user_id']);
+            $stmt->bind_param("i", $user_id);
+            $stmt->execute();
+            $row = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+            $_SESSION['_guru_id'] = intval($row['referensi_id'] ?? 0);
+        }
     }
     return intval($_SESSION['_guru_id'] ?? 0);
 }

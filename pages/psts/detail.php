@@ -11,6 +11,11 @@ ensure_psts_tables($conn);
 
 $siswa = fetch_one($conn, "SELECT s.*, r.nama_kelas, r.tingkat FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.id = ?", [$siswa_id], "i");
 if (!$siswa) { set_flash('danger', 'Siswa tidak ditemukan'); redirect(base_url('/pages/psts/index.php')); }
+if (get_user_role() !== 'admin' && !is_wali_kelas($conn, intval($siswa['rombel_id']))) {
+    set_flash('danger', 'Akses ditolak — Anda bukan wali kelas siswa ini.');
+    redirect(base_url('/pages/psts/index.php'));
+    exit;
+}
 
 // Tahun ajaran aktif
 $ta_aktif = $conn->query("SELECT * FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();

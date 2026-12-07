@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $chkd = fetch_one($conn, "SELECT id FROM psts_detail WHERE siswa_id=? AND tahun_ajaran_id=?", [$siswa_id, intval($ta_id)], "ii");
     if ($chkd) {
         $stmt = $conn->prepare("UPDATE psts_detail SET capaian_materi=?,hafalan_terakhir=?,sakit=?,izin=?,tanpa_keterangan=?,catatan_walas=?,tahun_ajaran_id=? WHERE siswa_id=? AND tahun_ajaran_id=?");
-        $stmt->bind_param("ssiisiiii", $cm,$ht,$sk,$iz,$tk,$ct,$ta_id,$siswa_id,$ta_id);
+        $stmt->bind_param("ssiiisiii", $cm,$ht,$sk,$iz,$tk,$ct,$ta_id,$siswa_id,$ta_id);
     } else {
         $stmt = $conn->prepare("INSERT INTO psts_detail (siswa_id,tahun_ajaran_id,capaian_materi,hafalan_terakhir,sakit,izin,tanpa_keterangan,catatan_walas) VALUES (?,?,?,?,?,?,?,?)");
         $stmt->bind_param("iissiiis", $siswa_id,$ta_id,$cm,$ht,$sk,$iz,$tk,$ct);

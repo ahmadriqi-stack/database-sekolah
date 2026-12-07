@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama_ibu = mb_substr(trim($_POST['nama_ibu'] ?? ''), 0, 100);
     $no_rek = mb_substr(trim($_POST['no_rekening'] ?? ''), 0, 50);
     $nama_bank = mb_substr(trim($_POST['nama_bank'] ?? ''), 0, 50);
-    $status = $_POST['status'] ?? 'aktif';
+    $status = $is_admin ? ($_POST['status'] ?? 'aktif') : ($guru['status'] ?? 'aktif');
 
     // Validasi
     if (empty($nama)) {

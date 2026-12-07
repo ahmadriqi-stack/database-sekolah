@@ -5,6 +5,11 @@ require_guru_or_admin();
 
 $jabatan_id = intval($_GET['jabatan_id'] ?? 0);
 $filter_kelas = intval($_GET['kelas'] ?? 0);
+if (get_user_role() !== 'admin' && $filter_kelas && !is_wali_kelas($conn, $filter_kelas)) {
+    set_flash('danger', 'Akses ditolak — Anda bukan wali kelas rombel ini.');
+    redirect(base_url('/pages/psts/index.php'));
+    exit;
+}
 
 if (!$jabatan_id) {
     set_flash('danger', 'Mata pelajaran tidak ditemukan');
@@ -25,6 +30,7 @@ $ta_id = $ta_aktif['id'] ?? 0;
 // Query siswa — filter by mapel tingkat
 $mapel_tingkat = intval($mapel['tingkat'] ?? 0);
 $sql = "SELECT s.*, r.nama_kelas, r.tingkat FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.status='aktif'";
+if (get_user_role() !== 'admin') { $sql .= " AND r.wali_kelas_id=" . intval(get_current_guru_id()); }
 $params = []; $types = '';
 if ($filter_kelas) { $sql .= " AND s.rombel_id=?"; $params[] = $filter_kelas; $types .= 'i'; }
 if ($mapel_tingkat === 89) {

@@ -10,6 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aksi = $_POST['aksi'] ?? '';
     if ($aksi === 'insiden') {
         $siswa_id = intval($_POST['siswa_id'] ?? 0);
+        $siswa_scope = $siswa_id ? fetch_one($conn, "SELECT rombel_id FROM siswa WHERE id=?", [$siswa_id], "i") : null;
+        if ($siswa_id > 0 && (!$siswa_scope || (get_user_role() !== 'admin' && !is_wali_kelas($conn, intval($siswa_scope['rombel_id']))))) {
+            set_flash('danger', 'Akses ditolak — Anda bukan wali kelas siswa ini.');
+            redirect(base_url('/pages/kesiswaan/pengawasan.php'));
+            exit;
+        }
         $siswa_nama = trim($_POST['siswa_nama'] ?? '');
         $jenis = $_POST['jenis'] ?? 'lainnya';
         $deskripsi = trim($_POST['deskripsi'] ?? '');
@@ -22,6 +28,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         set_flash('success', 'Laporan insiden berhasil disimpan');
     } elseif ($aksi === 'evaluasi') {
         $rombel_id = intval($_POST['rombel_id'] ?? 0);
+        if (!$rombel_id || (get_user_role() !== 'admin' && !is_wali_kelas($conn, $rombel_id))) {
+            set_flash('danger', 'Akses ditolak — Anda bukan wali kelas rombel ini.');
+            redirect(base_url('/pages/kesiswaan/pengawasan.php'));
+            exit;
+        }
         $kelas = trim($_POST['kelas'] ?? '');
         $meja_aman = isset($_POST['meja_aman']) ? 1 : 0;
         $laci_terkunci = isset($_POST['laci_terkunci']) ? 1 : 0;
@@ -37,10 +48,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(base_url('/pages/kesiswaan/pengawasan.php'));
 }
 
-$insiden_list = $conn->query("SELECT i.*, s.nama_lengkap FROM kesiswaan_insiden i LEFT JOIN siswa s ON i.siswa_id=s.id ORDER BY i.tanggal DESC LIMIT 50");
-$evaluasi_list = $conn->query("SELECT e.*, r.nama_kelas FROM kesiswaan_evaluasi_sop e LEFT JOIN rombel r ON e.rombel_id=r.id ORDER BY e.tanggal DESC LIMIT 50");
-$siswa_aktif = $conn->query("SELECT id, nama_lengkap, nis FROM siswa WHERE status='aktif' ORDER BY nama_lengkap");
-$rombel_list = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas");
+if (get_user_role() === 'admin') {
+    $insiden_list = $conn->query("SELECT i.*, s.nama_lengkap FROM kesiswaan_insiden i LEFT JOIN siswa s ON i.siswa_id=s.id ORDER BY i.tanggal DESC LIMIT 50");
+    $evaluasi_list = $conn->query("SELECT e.*, r.nama_kelas FROM kesiswaan_evaluasi_sop e LEFT JOIN rombel r ON e.rombel_id=r.id ORDER BY e.tanggal DESC LIMIT 50");
+    $siswa_aktif = $conn->query("SELECT id, nama_lengkap, nis FROM siswa WHERE status='aktif' ORDER BY nama_lengkap");
+    $rombel_list = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas");
+} else {
+    $guru_id = get_current_guru_id();
+    $insiden_stmt = $conn->prepare("SELECT i.*, s.nama_lengkap FROM kesiswaan_insiden i JOIN siswa s ON i.siswa_id=s.id JOIN rombel r ON s.rombel_id=r.id WHERE r.wali_kelas_id=? ORDER BY i.tanggal DESC LIMIT 50");
+    $insiden_stmt->bind_param("i", $guru_id); $insiden_stmt->execute(); $insiden_list = $insiden_stmt->get_result();
+    $eval_stmt = $conn->prepare("SELECT e.*, r.nama_kelas FROM kesiswaan_evaluasi_sop e JOIN rombel r ON e.rombel_id=r.id WHERE r.wali_kelas_id=? ORDER BY e.tanggal DESC LIMIT 50");
+    $eval_stmt->bind_param("i", $guru_id); $eval_stmt->execute(); $evaluasi_list = $eval_stmt->get_result();
+    $siswa_stmt = $conn->prepare("SELECT s.id, s.nama_lengkap, s.nis FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.status='aktif' AND r.wali_kelas_id=? ORDER BY s.nama_lengkap");
+    $siswa_stmt->bind_param("i", $guru_id); $siswa_stmt->execute(); $siswa_aktif = $siswa_stmt->get_result();
+    $rombel_stmt = $conn->prepare("SELECT id, nama_kelas, tingkat FROM rombel WHERE wali_kelas_id=? ORDER BY tingkat, nama_kelas");
+    $rombel_stmt->bind_param("i", $guru_id); $rombel_stmt->execute(); $rombel_list = $rombel_stmt->get_result();
+}
 $insiden_count = $insiden_list->num_rows;
 $eval_count = $evaluasi_list->num_rows;
 

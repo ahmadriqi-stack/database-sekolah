@@ -10,9 +10,16 @@ $ta_aktif = $conn->query("SELECT * FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")-
 
 // Filter kelas
 $kelas_id = intval($_GET['kelas'] ?? 0);
+if (get_user_role() !== 'admin' && $kelas_id && !is_wali_kelas($conn, $kelas_id)) {
+    set_flash('danger', 'Akses ditolak — Anda bukan wali kelas rombel ini.');
+    redirect(base_url('/pages/psts/index.php'));
+    exit;
+}
 
 // Rombel list
-$rombels = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas");
+$rombels = get_user_role() === 'admin'
+    ? $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas")
+    : $conn->query("SELECT id, nama_kelas, tingkat FROM rombel WHERE wali_kelas_id=" . intval(get_current_guru_id()) . " ORDER BY tingkat, nama_kelas");
 
 // Data sekolah
 $sekolah = $conn->query("SELECT * FROM sekolah LIMIT 1")->fetch_assoc();

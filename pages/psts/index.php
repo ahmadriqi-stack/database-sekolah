@@ -38,6 +38,7 @@ $filter_tingkat = intval($_GET['tingkat'] ?? 0);
 
 // Query siswa
 $sql_s = "SELECT s.*, r.nama_kelas, r.tingkat FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.status='aktif'";
+if (get_user_role() !== 'admin') { $sql_s .= " AND r.wali_kelas_id=" . intval(get_current_guru_id()); }
 $params_s = []; $types_s = '';
 if ($filter_kelas) { $sql_s .= " AND s.rombel_id=?"; $params_s[] = $filter_kelas; $types_s .= 'i'; }
 if ($filter_tingkat) { $sql_s .= " AND r.tingkat=?"; $params_s[] = $filter_tingkat; $types_s .= 'i'; }
@@ -49,7 +50,9 @@ if ($types_s) {
     $result_siswa = $conn->query($sql_s);
 }
 
-$rombels = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas");
+$rombels = get_user_role() === 'admin'
+    ? $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas")
+    : $conn->query("SELECT id, nama_kelas, tingkat FROM rombel WHERE wali_kelas_id=" . intval(get_current_guru_id()) . " ORDER BY tingkat, nama_kelas");
 
 // Kelas filter for mapel tab (use rombel_id)
 $kelas_filter = intval($_GET['kelas_mapel'] ?? 0);
@@ -60,11 +63,16 @@ if ($kelas_filter > 0) {
 }
 
 // Get rombel list for sub-tabs
-$rombel_list = $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas")->fetch_all(MYSQLI_ASSOC);
+$rombel_list_query = get_user_role() === 'admin'
+    ? $conn->query("SELECT id, nama_kelas, tingkat FROM rombel ORDER BY tingkat, nama_kelas")
+    : $conn->query("SELECT id, nama_kelas, tingkat FROM rombel WHERE wali_kelas_id=" . intval(get_current_guru_id()) . " ORDER BY tingkat, nama_kelas");
+$rombel_list = $rombel_list_query->fetch_all(MYSQLI_ASSOC);
 
 // Get siswa count per rombel
 $rombel_siswa_count = [];
-$rc_data = $conn->query("SELECT rombel_id, COUNT(*) as jml FROM siswa WHERE status='aktif' GROUP BY rombel_id");
+$rc_data = get_user_role() === 'admin'
+    ? $conn->query("SELECT rombel_id, COUNT(*) as jml FROM siswa WHERE status='aktif' GROUP BY rombel_id")
+    : $conn->query("SELECT s.rombel_id, COUNT(*) as jml FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.status='aktif' AND r.wali_kelas_id=" . intval(get_current_guru_id()) . " GROUP BY s.rombel_id");
 while ($row = $rc_data->fetch_assoc()) {
     $rombel_siswa_count[$row['rombel_id']] = $row['jml'];
 }

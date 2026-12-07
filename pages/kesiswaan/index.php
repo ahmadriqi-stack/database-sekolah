@@ -6,13 +6,15 @@ require_once __DIR__ . '/../../includes/kesiswaan_schema.php';
 kesiswaan_ensure_tables($conn);
 
 $stats = [];
+$wali_id = get_user_role() === 'admin' ? 0 : intval(get_current_guru_id());
+$wali_siswa = $wali_id ? " AND rombel_id IN (SELECT id FROM rombel WHERE wali_kelas_id=$wali_id)" : '';
 $tc = $conn->query("SELECT
-    (SELECT COUNT(*) FROM siswa WHERE status='aktif') as siswa_aktif,
-    (SELECT COUNT(*) FROM siswa WHERE status='lulus') as alumni,
+    (SELECT COUNT(*) FROM siswa WHERE status='aktif'" . $wali_siswa . ") as siswa_aktif,
+    (SELECT COUNT(*) FROM siswa WHERE status='lulus'" . $wali_siswa . ") as alumni,
     (SELECT COUNT(*) FROM ekskul WHERE is_aktif=1) as ekskul_aktif,
-    (SELECT COUNT(*) FROM absensi_siswa WHERE tanggal >= DATE_FORMAT(CURDATE(), '%Y-%m-01')) as absen_bulan_ini,
-    (SELECT COUNT(*) FROM kesiswaan_insiden WHERE status != 'selesai') as insiden_aktif,
-    (SELECT COUNT(*) FROM kesiswaan_prestasi WHERE MONTH(tanggal) = MONTH(CURDATE()) AND YEAR(tanggal) = YEAR(CURDATE())) as prestasi_bulan_ini
+    (SELECT COUNT(*) FROM absensi_siswa WHERE tanggal >= DATE_FORMAT(CURDATE(), '%Y-%m-01')" . ($wali_id ? " AND siswa_id IN (SELECT id FROM siswa WHERE rombel_id IN (SELECT id FROM rombel WHERE wali_kelas_id=$wali_id))" : '') . ") as absen_bulan_ini,
+    (SELECT COUNT(*) FROM kesiswaan_insiden i JOIN siswa s ON i.siswa_id=s.id WHERE i.status != 'selesai'" . ($wali_id ? " AND s.rombel_id IN (SELECT id FROM rombel WHERE wali_kelas_id=$wali_id)" : '') . ") as insiden_aktif,
+    (SELECT COUNT(*) FROM kesiswaan_prestasi p JOIN siswa s ON p.siswa_id=s.id WHERE MONTH(p.tanggal) = MONTH(CURDATE()) AND YEAR(p.tanggal) = YEAR(CURDATE())" . ($wali_id ? " AND s.rombel_id IN (SELECT id FROM rombel WHERE wali_kelas_id=$wali_id)" : '') . ") as prestasi_bulan_ini
 ");
 if ($tc) $stats = $tc->fetch_assoc();
 

@@ -12,6 +12,11 @@ ensure_psts_tables($conn);
 // Data siswa
 $siswa = fetch_one($conn, "SELECT s.*, r.id AS rombel_id, r.nama_kelas, r.tingkat, r.wali_kelas_id FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.id = ?", [$siswa_id], "i");
 if (!$siswa) { set_flash('danger', 'Siswa tidak ditemukan'); redirect(base_url('/pages/psts/index.php')); }
+if (get_user_role() !== 'admin' && !is_wali_kelas($conn, intval($siswa['rombel_id']))) {
+    set_flash('danger', 'Akses ditolak — Anda bukan wali kelas siswa ini.');
+    redirect(base_url('/pages/psts/index.php'));
+    exit;
+}
 $rb_id = $siswa['rombel_id'] ?? 0;
 
 // Data sekolah

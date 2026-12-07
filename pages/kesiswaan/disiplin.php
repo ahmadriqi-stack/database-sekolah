@@ -9,6 +9,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $aksi = $_POST['aksi'] ?? '';
     $siswa_id = intval($_POST['siswa_id'] ?? 0);
+    $siswa_scope = $siswa_id ? fetch_one($conn, "SELECT rombel_id FROM siswa WHERE id=?", [$siswa_id], "i") : null;
+    if ($siswa_id > 0 && (!$siswa_scope || (get_user_role() !== 'admin' && !is_wali_kelas($conn, intval($siswa_scope['rombel_id']))))) {
+        set_flash('danger', 'Akses ditolak — Anda bukan wali kelas siswa ini.');
+        redirect(base_url('/pages/kesiswaan/disiplin.php'));
+        exit;
+    }
     if ($aksi === 'poin' && $siswa_id > 0) {
         $jenis = $_POST['jenis'] ?? 'pelanggaran';
         $deskripsi = trim($_POST['deskripsi'] ?? '');
@@ -30,9 +36,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(base_url('/pages/kesiswaan/disiplin.php'));
 }
 
-$siswa_aktif = $conn->query("SELECT id, nama_lengkap, nis FROM siswa WHERE status='aktif' ORDER BY nama_lengkap");
-$poin_list = $conn->query("SELECT p.*, s.nama_lengkap FROM kesiswaan_poin p LEFT JOIN siswa s ON p.siswa_id=s.id ORDER BY p.tanggal DESC LIMIT 50");
-$sp_list = $conn->query("SELECT sp.*, s.nama_lengkap FROM kesiswaan_sp sp LEFT JOIN siswa s ON sp.siswa_id=s.id ORDER BY sp.tanggal DESC LIMIT 50");
+if (get_user_role() === 'admin') {
+    $siswa_aktif = $conn->query("SELECT id, nama_lengkap, nis FROM siswa WHERE status='aktif' ORDER BY nama_lengkap");
+    $poin_list = $conn->query("SELECT p.*, s.nama_lengkap FROM kesiswaan_poin p LEFT JOIN siswa s ON p.siswa_id=s.id ORDER BY p.tanggal DESC LIMIT 50");
+    $sp_list = $conn->query("SELECT sp.*, s.nama_lengkap FROM kesiswaan_sp sp LEFT JOIN siswa s ON sp.siswa_id=s.id ORDER BY sp.tanggal DESC LIMIT 50");
+} else {
+    $guru_id = get_current_guru_id();
+    $siswa_stmt = $conn->prepare("SELECT s.id, s.nama_lengkap, s.nis FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.status='aktif' AND r.wali_kelas_id=? ORDER BY s.nama_lengkap");
+    $siswa_stmt->bind_param("i", $guru_id); $siswa_stmt->execute(); $siswa_aktif = $siswa_stmt->get_result();
+    $poin_stmt = $conn->prepare("SELECT p.*, s.nama_lengkap FROM kesiswaan_poin p JOIN siswa s ON p.siswa_id=s.id JOIN rombel r ON s.rombel_id=r.id WHERE r.wali_kelas_id=? ORDER BY p.tanggal DESC LIMIT 50");
+    $poin_stmt->bind_param("i", $guru_id); $poin_stmt->execute(); $poin_list = $poin_stmt->get_result();
+    $sp_stmt = $conn->prepare("SELECT sp.*, s.nama_lengkap FROM kesiswaan_sp sp JOIN siswa s ON sp.siswa_id=s.id JOIN rombel r ON s.rombel_id=r.id WHERE r.wali_kelas_id=? ORDER BY sp.tanggal DESC LIMIT 50");
+    $sp_stmt->bind_param("i", $guru_id); $sp_stmt->execute(); $sp_list = $sp_stmt->get_result();
+}
 $total_poin = $poin_list->num_rows;
 $total_sp = $sp_list->num_rows;
 

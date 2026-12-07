@@ -11,25 +11,28 @@ if (!is_string($bulan) || !preg_match('/^\d{4}-\d{2}$/', $bulan)) {
 }
 // $bulan tervalidasi regex — aman untuk prepared statement
 
-$stmt_poin = $conn->prepare("SELECT s.nama_lengkap, SUM(CASE WHEN p.jenis='pelanggaran' THEN p.poin ELSE 0 END) as pelanggaran, SUM(CASE WHEN p.jenis='penghargaan' THEN p.poin ELSE 0 END) as penghargaan FROM siswa s LEFT JOIN kesiswaan_poin p ON p.siswa_id=s.id AND DATE_FORMAT(p.tanggal, '%Y-%m')=? WHERE s.status='aktif' GROUP BY s.id ORDER BY s.nama_lengkap");
+$wali_filter = get_user_role() === 'admin' ? '' : ' AND r.wali_kelas_id=' . intval(get_current_guru_id());
+$stmt_poin = $conn->prepare("SELECT s.nama_lengkap, SUM(CASE WHEN p.jenis='pelanggaran' THEN p.poin ELSE 0 END) as pelanggaran, SUM(CASE WHEN p.jenis='penghargaan' THEN p.poin ELSE 0 END) as penghargaan FROM siswa s JOIN rombel r ON s.rombel_id=r.id LEFT JOIN kesiswaan_poin p ON p.siswa_id=s.id AND DATE_FORMAT(p.tanggal, '%Y-%m')=? WHERE s.status='aktif'" . $wali_filter . " GROUP BY s.id ORDER BY s.nama_lengkap");
 $stmt_poin->bind_param("s", $bulan);
 $stmt_poin->execute();
 $rekap_poin = $stmt_poin->get_result();
 $stmt_poin->close();
 
-$stmt_absen = $conn->prepare("SELECT s.nama_lengkap, SUM(CASE WHEN a.status='hadir' THEN 1 ELSE 0 END) as hadir, SUM(CASE WHEN a.status='sakit' THEN 1 ELSE 0 END) as sakit, SUM(CASE WHEN a.status='izin' THEN 1 ELSE 0 END) as izin, SUM(CASE WHEN a.status='alpha' THEN 1 ELSE 0 END) as alpha FROM siswa s LEFT JOIN absensi_siswa a ON a.siswa_id=s.id AND DATE_FORMAT(a.tanggal, '%Y-%m')=? WHERE s.status='aktif' GROUP BY s.id ORDER BY s.nama_lengkap");
+$stmt_absen = $conn->prepare("SELECT s.nama_lengkap, SUM(CASE WHEN a.status='hadir' THEN 1 ELSE 0 END) as hadir, SUM(CASE WHEN a.status='sakit' THEN 1 ELSE 0 END) as sakit, SUM(CASE WHEN a.status='izin' THEN 1 ELSE 0 END) as izin, SUM(CASE WHEN a.status='alpha' THEN 1 ELSE 0 END) as alpha FROM siswa s JOIN rombel r ON s.rombel_id=r.id LEFT JOIN absensi_siswa a ON a.siswa_id=s.id AND DATE_FORMAT(a.tanggal, '%Y-%m')=? WHERE s.status='aktif'" . $wali_filter . " GROUP BY s.id ORDER BY s.nama_lengkap");
 $stmt_absen->bind_param("s", $bulan);
 $stmt_absen->execute();
 $rekap_absen = $stmt_absen->get_result();
 $stmt_absen->close();
 
-$stmt_insiden = $conn->prepare("SELECT i.*, s.nama_lengkap FROM kesiswaan_insiden i LEFT JOIN siswa s ON i.siswa_id=s.id WHERE DATE_FORMAT(i.tanggal, '%Y-%m')=? ORDER BY i.tanggal DESC");
+$stmt_insiden = $conn->prepare("SELECT i.*, s.nama_lengkap FROM kesiswaan_insiden i JOIN siswa s ON i.siswa_id=s.id JOIN rombel r ON s.rombel_id=r.id WHERE DATE_FORMAT(i.tanggal, '%Y-%m')=?" . $wali_filter . " ORDER BY i.tanggal DESC");
 $stmt_insiden->bind_param("s", $bulan);
 $stmt_insiden->execute();
 $insiden_bulan = $stmt_insiden->get_result();
 $stmt_insiden->close();
 
-$evaluasi_terakhir = $conn->query("SELECT e.*, r.nama_kelas FROM kesiswaan_evaluasi_sop e LEFT JOIN rombel r ON e.rombel_id=r.id ORDER BY e.tanggal DESC LIMIT 10");
+$evaluasi_terakhir = get_user_role() === 'admin'
+    ? $conn->query("SELECT e.*, r.nama_kelas FROM kesiswaan_evaluasi_sop e LEFT JOIN rombel r ON e.rombel_id=r.id ORDER BY e.tanggal DESC LIMIT 10")
+    : $conn->query("SELECT e.*, r.nama_kelas FROM kesiswaan_evaluasi_sop e JOIN rombel r ON e.rombel_id=r.id WHERE r.wali_kelas_id=" . intval(get_current_guru_id()) . " ORDER BY e.tanggal DESC LIMIT 10");
 
 $insiden_count = $insiden_bulan->num_rows;
 $eval_count = $evaluasi_terakhir->num_rows;
