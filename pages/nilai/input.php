@@ -17,7 +17,7 @@ if (!in_array($active_tab, $allowed_tabs, true)) $active_tab = 'siswa';
 // ekskul_text_to_json() & ekskul_json_to_text() ada di includes/helpers.php (dipakai juga
 // oleh api/simpan_nilai.php untuk menyimpan kokurikuler/ekskul/catatan).
 
-// Ambil rombel & jabatan list — non-admin hanya melihat rombel yang diwalikan
+// Guru mapel boleh menginput nilai pada semua rombel; field rapor tetap dibatasi wali kelas.
 $ekskul_master = [];
 $eks_rs = $conn->query("SELECT id, nama FROM ekskul WHERE is_aktif=1 ORDER BY nama ASC");
 if ($eks_rs) {
@@ -29,12 +29,8 @@ $jabatans_a = $conn->query("SELECT id, kode, nama_jabatan, jenis FROM jabatan WH
 $jabatans_b = $conn->query("SELECT id, kode, nama_jabatan, jenis FROM jabatan WHERE jenis = 'mulok' ORDER BY urutan ASC, id ASC");
 $all_jabatans = $conn->query("SELECT id, kode, nama_jabatan, jenis, tingkat FROM jabatan WHERE kode != '001' ORDER BY urutan ASC, id ASC");
 
-// Privilege GET: hanya admin dan guru yang boleh buka halaman ini
+// Semua guru boleh membuka input nilai mapel pada rombel mana pun.
 $rombel_sel = intval($rombel_id);
-if (!$is_admin && $rombel_sel > 0 && !is_wali_kelas($conn, $rombel_sel)) {
-    http_response_code(403);
-    exit('Akses ditolak: Anda bukan wali kelas rombel ini.');
-}
 
 // ─── Simpan Semua Data ───
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -122,6 +118,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $upd->close();
     $ins->close();
 
+    $can_edit_rapor = $is_admin || is_wali_kelas($conn, $rombel_post);
+    if ($can_edit_rapor) {
     // 2) Simpan Rapor: Kokurikuler, Ekstrakurikuler, Catatan Wali Kelas (per siswa)
     $kokurikuler_data = $_POST['kokurikuler'] ?? [];
     $ekskul_data = $_POST['ekskul'] ?? [];
@@ -209,8 +207,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    }
+
     // 5) Simpan Capaian Pembelajaran (per siswa × per mapel)
-    $capaian_data = $_POST['capaian'] ?? []; // capaian[siswa_id][jabatan_id]
+    $capaian_data = $can_edit_rapor ? ($_POST['capaian'] ?? []) : []; // capaian[siswa_id][jabatan_id]
     $capaian_ket_belum = $_POST['keterangan_belum'] ?? [];
     $saved_cp = 0;
     try {
