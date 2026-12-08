@@ -84,7 +84,7 @@ $out2 = csp_rewrite_html($html2);
 assert_true('2: no raw onclick left', strpos($out2, 'onclick=') === false, $fail);
 assert_true('2: no raw onchange left', strpos($out2, 'onchange=') === false, $fail);
 assert_true('2: no raw onsubmit left', strpos($out2, 'onsubmit=') === false, $fail);
-assert_true('2: no raw oninput left', strpos($out2, 'oninput=') === false, $fail);
+assert_true('2: no raw oninput left', !preg_match('/\soninput\s*=/i', $out2), $fail);
 assert_true('2: data-print', strpos($out2, 'data-print="1"') !== false, $fail);
 assert_true('2: data-scroll-top', strpos($out2, 'data-scroll-top="1"') !== false, $fail);
 assert_true('2: data-submit-form', strpos($out2, 'data-submit-form="1"') !== false, $fail);

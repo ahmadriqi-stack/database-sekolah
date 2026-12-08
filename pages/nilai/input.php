@@ -1507,7 +1507,7 @@ body::before {
                                            value="<?= $val !== '' ? intval($val) : '' ?>"
                                            placeholder="–"
                                            class="<?= $val !== '' ? 'filled' : '' ?>"
-                                           oninput="onGradeInput(this)">
+                                           data-oninput="1" data-fn="onGradeInput" data-arg-this="1">
                                 </td>
                             <?php endforeach; ?>
                         </tr>
