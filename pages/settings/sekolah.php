@@ -38,9 +38,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $filename = 'logo_' . bin2hex(random_bytes(16)) . '.' . $ext;
             $target = $uploadDir . '/' . $filename;
             if (move_uploaded_file($_FILES['logo']['tmp_name'], $target)) {
-                // Hapus logo lama
-                if ($logo_path && file_exists(__DIR__ . '/../../' . $logo_path)) {
-                    unlink(__DIR__ . '/../../' . $logo_path);
+                // Hapus logo lama (path containment)
+                if ($logo_path) {
+                    $base = realpath(__DIR__ . '/../../uploads/logo');
+                    $old = realpath(__DIR__ . '/../../' . $logo_path);
+                    if ($base && $old && strpos($old, $base) === 0 && is_file($old)) {
+                        unlink($old);
+                    }
                 }
                 $logo_path = 'uploads/logo/' . $filename;
             }
