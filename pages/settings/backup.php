@@ -143,6 +143,11 @@ if (isset($_POST['restore'])) {
                     '/\bFLUSH\b/i',
                 ];
 
+                // Daftar tabel valid di DB (whitelist)
+                $validTables = [];
+                $tr = $conn->query('SHOW TABLES');
+                if ($tr) { while ($r = $tr->fetch_row()) { $validTables[$r[0]] = true; } }
+
                 $conn->begin_transaction();
                 foreach ($queries as $query) {
                     $upperQuery = strtoupper(trim($query));
@@ -162,7 +167,12 @@ if (isset($_POST['restore'])) {
                     }
 
                     // Hanya izinkan INSERT ... VALUES; jangan eksekusi SELECT/subquery atau komentar terselubung.
-                    if (preg_match('/\bSELECT\b|\/\*|\*\//i', $query) || !preg_match('/^INSERT\s+INTO\s+`?[A-Za-z0-9_]+`?\s*(?:\([^;]*\))?\s+VALUES\s*\(/i', $query)) {
+                    if (preg_match('/\bSELECT\b|\/\*|\*\//i', $query) || !preg_match('/^INSERT\s+INTO\s+`?([A-Za-z0-9_]+)`?\s*(?:\([^;]*\))?\s+VALUES\s*\(/i', $query, $tm)) {
+                        $skipped++;
+                        continue;
+                    }
+                    $targetTable = $tm[1] ?? '';
+                    if (!isset($validTables[$targetTable])) {
                         $skipped++;
                         continue;
                     }

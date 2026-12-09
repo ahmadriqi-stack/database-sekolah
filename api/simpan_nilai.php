@@ -59,6 +59,40 @@ if (!$can_edit_rapor) {
     $capaian_data = [];
 }
 
+// Guru mapel hanya boleh menyimpan nilai untuk jabatan yang ditugaskan padanya di rombel ini.
+if (!$is_admin && get_user_role() === 'guru') {
+    $guru_id = get_current_guru_id();
+    $allowed_stmt = $conn->prepare("SELECT jabatan_id FROM guru_jabatan WHERE guru_id=? AND rombel_id=?");
+    if (!$allowed_stmt) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => 'Gagal validasi mapel guru']);
+        exit;
+    }
+    $allowed_stmt->bind_param('ii', $guru_id, $rombel_id);
+    $allowed_stmt->execute();
+    $allowed_res = $allowed_stmt->get_result();
+    $allowed_jabatan = [];
+    while ($ar = $allowed_res->fetch_assoc()) {
+        $allowed_jabatan[] = intval($ar['jabatan_id']);
+    }
+    $allowed_stmt->close();
+    if (empty($allowed_jabatan)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Anda tidak ditugaskan mengajar di rombel ini']);
+        exit;
+    }
+    foreach ($nilai_data as $siswa_id => $subjects) {
+        if (!is_array($subjects)) continue;
+        foreach (array_keys($subjects) as $jid) {
+            if (!in_array(intval($jid), $allowed_jabatan, true)) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'Jabatan/mapel tidak ditugaskan kepada Anda']);
+                exit;
+            }
+        }
+    }
+}
+
 // Semua ID siswa dalam payload wajib aktif dan berada di rombel yang diminta.
 $submitted_ids = array_unique(array_merge(
     array_keys(is_array($nilai_data) ? $nilai_data : []),
