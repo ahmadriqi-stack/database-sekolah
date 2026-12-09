@@ -14,6 +14,7 @@ require_once __DIR__ . '/helpers.php';
     <link href="<?= base_url('/assets/css/app.css') ?>" rel="stylesheet">
     <link href="<?= base_url('/assets/css/responsive.css') ?>" rel="stylesheet">
     <link href="<?= base_url('/assets/css/skeleton.css') ?>" rel="stylesheet">
+<link href="<?= base_url('/assets/css/dashboard.css') ?>" rel="stylesheet">
 </head>
 <body>
     <!-- Top Navbar -->
