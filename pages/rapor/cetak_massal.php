@@ -83,10 +83,6 @@ ob_start();
         include __DIR__ . '/_rapor_data.php';
     ?>
     <div class="container">
-        <div class="header">
-            <div class="header-title">LAPORAN HASIL BELAJAR (RAPOR)</div>
-            <div class="header-school"><?= htmlspecialchars($nama_sekolah) ?></div>
-        </div>
         <?php include __DIR__ . '/_rapor_htmlbody.php'; ?>
     </div>
     <div style="page-break-after:always;"></div>
