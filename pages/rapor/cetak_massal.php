@@ -110,4 +110,7 @@ $dompdf->loadHtml($html, 'UTF-8');
 $dompdf->setPaper([0, 0, 595.28, 935.43], 'portrait');
 $dompdf->render();
 $canvas = $dompdf->getCanvas();
+$filename = 'Rapor_Massal_' . preg_replace('/[^A-Za-z0-9_-]/', '_', (string)($kelas_id)) . '.pdf';
+header('Content-Type: application/pdf');
+header('Content-Disposition: inline; filename="' . $filename . '"');
 echo $dompdf->output();
