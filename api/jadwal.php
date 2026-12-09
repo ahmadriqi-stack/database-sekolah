@@ -47,6 +47,22 @@ switch ($action) {
     case 'check_conflict':
         $rombel_id = intval($_POST['rombel_id'] ?? 0);
         $guru_id = intval($_POST['guru_id'] ?? 0);
+
+        if (get_user_role() !== 'admin') {
+            $g = get_current_guru_id();
+            $allowed = false;
+            if ($g > 0 && $rombel_id > 0) {
+                $st = $conn->prepare("SELECT 1 FROM guru_jabatan WHERE guru_id=? AND rombel_id=? UNION SELECT 1 FROM guru_mapel WHERE guru_id=? AND rombel_id=? LIMIT 1");
+                $st->bind_param('iiii', $g, $rombel_id, $g, $rombel_id);
+                $st->execute();
+                $allowed = (bool)$st->get_result()->fetch_row();
+                $st->close();
+            }
+            if (!$allowed) {
+                echo json_encode(['success' => false, 'error' => 'Akses ditolak']);
+                exit();
+            }
+        }
         $mapel_id = intval($_POST['mapel_id'] ?? 0);
         $hari = $_POST['hari'] ?? '';
         $jam_mulai = $_POST['jam_mulai'] ?? '';
@@ -569,6 +585,31 @@ switch ($action) {
         if (!$tahun_ajaran_id) {
             $ta = q_int($conn, "SELECT id FROM tahun_ajaran WHERE is_aktif=1", 0);
             $tahun_ajaran_id = $ta['id'] ?? 0;
+        }
+
+        // Guru non-admin hanya boleh melihat jadwal rombel yang dia wali/guru mapel-nya.
+        if (get_user_role() !== 'admin') {
+            $guru_id = get_current_guru_id();
+            $allowed_rombels = [];
+            if ($guru_id > 0) {
+                $st = $conn->prepare("SELECT DISTINCT rombel_id FROM guru_jabatan WHERE guru_id=? UNION SELECT DISTINCT rombel_id FROM guru_mapel WHERE guru_id=?");
+                $st->bind_param('ii', $guru_id, $guru_id);
+                $st->execute();
+                $res = $st->get_result();
+                while ($r = $res->fetch_row()) { $allowed_rombels[] = intval($r[0]); }
+                $st->close();
+            }
+            if ($rombel_id > 0 && !in_array($rombel_id, $allowed_rombels, true)) {
+                echo json_encode(['success' => false, 'error' => 'Akses ditolak']);
+                exit();
+            }
+            if ($rombel_id === 0 && !empty($allowed_rombels)) {
+                // default filter ke rombel yang diizinkan
+                $rombel_id = $allowed_rombels[0];
+            } elseif ($rombel_id === 0) {
+                echo json_encode(['success' => false, 'error' => 'Akses ditolak']);
+                exit();
+            }
         }
 
         $sql = "SELECT j.*, g.nama_lengkap AS nama_guru, m.nama_mapel, m.kode AS kode_mapel, r.nama_kelas
