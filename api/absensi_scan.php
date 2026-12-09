@@ -52,12 +52,8 @@ if (!check_rate_limit('absensi_qr_scan', 60, 60)) {
 $input = json_decode(file_get_contents('php://input'), true);
 $code = trim($input['code'] ?? '');
 $nisnInput = trim($input['nisn'] ?? '');
-$tanggal = $input['tanggal'] ?? date('Y-m-d');
-
-// Validate tanggal
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
-    $tanggal = date('Y-m-d');
-}
+// Tanggal selalu dari server; jangan percaya input klien.
+$tanggal = date('Y-m-d');
 
 $type = '';
 $id = 0;

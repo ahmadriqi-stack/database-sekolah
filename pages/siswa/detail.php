@@ -16,6 +16,30 @@ if (!$siswa) {
     redirect(base_url('/pages/siswa/index.php'));
 }
 
+// Akses siswa: admin/wali kelas rombel ini; guru mapel hanya jika ditugaskan di rombel siswa.
+$role = get_user_role();
+if ($role !== 'admin') {
+    $rombel_id = intval($siswa['rombel_id'] ?? 0);
+    $allowed = false;
+    if ($rombel_id > 0 && is_wali_kelas($conn, $rombel_id)) {
+        $allowed = true;
+    } elseif ($rombel_id > 0) {
+        $guru_id = get_current_guru_id();
+        if ($guru_id > 0) {
+            $st = $conn->prepare("SELECT 1 FROM guru_jabatan WHERE guru_id=? AND rombel_id=? LIMIT 1");
+            if ($st) { $st->bind_param('ii', $guru_id, $rombel_id); $st->execute(); $allowed = (bool)$st->get_result()->fetch_row(); $st->close(); }
+            if (!$allowed) {
+                $st = $conn->prepare("SELECT 1 FROM guru_mapel WHERE guru_id=? AND rombel_id=? LIMIT 1");
+                if ($st) { $st->bind_param('ii', $guru_id, $rombel_id); $st->execute(); $allowed = (bool)$st->get_result()->fetch_row(); $st->close(); }
+            }
+        }
+    }
+    if (!$allowed) {
+        set_flash('danger', 'Anda tidak memiliki akses ke data siswa ini.');
+        redirect(base_url('/pages/siswa/index.php'));
+    }
+}
+
 // Ambil nilai siswa
 $stmt_n = $conn->prepare("SELECT n.*, j.nama_jabatan FROM nilai n JOIN jabatan j ON n.jabatan_id=j.id WHERE n.siswa_id=? ORDER BY j.nama_jabatan");
 $stmt_n->bind_param("i", $id);
