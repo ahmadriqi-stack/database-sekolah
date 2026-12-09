@@ -690,6 +690,26 @@ if ($action === 'generate_capaian_pembelajaran') {
         // Konteks siswa agar capaian lebih personal (opsional)
         $siswa_ctx = '';
         if ($siswa_id > 0) {
+            // Otorisasi: admin/wali kelas rombel siswa atau guru mapel terkait.
+            $sw_r = $conn->query("SELECT rombel_id FROM siswa WHERE id=" . intval($siswa_id));
+            $sw_rombel = $sw_r ? intval($sw_r->fetch_assoc()['rombel_id'] ?? 0) : 0;
+            $allowed = false;
+            if (get_user_role() === 'admin') $allowed = true;
+            elseif ($sw_rombel > 0 && is_wali_kelas($conn, $sw_rombel)) $allowed = true;
+            elseif ($sw_rombel > 0) {
+                $g = get_current_guru_id();
+                if ($g > 0) {
+                    $st = $conn->prepare("SELECT 1 FROM guru_jabatan WHERE guru_id=? AND rombel_id=? UNION SELECT 1 FROM guru_mapel WHERE guru_id=? AND rombel_id=? LIMIT 1");
+                    $st->bind_param('iiii', $g, $sw_rombel, $g, $sw_rombel);
+                    $st->execute();
+                    $allowed = (bool)$st->get_result()->fetch_row();
+                    $st->close();
+                }
+            }
+            if (!$allowed) {
+                echo json_encode(['success' => false, 'error' => 'Akses ditolak']);
+                exit();
+            }
             $sw_q = $conn->prepare("SELECT s.nama_lengkap, n.nilai_akhir FROM siswa s LEFT JOIN nilai n ON n.siswa_id=s.id AND n.jabatan_id=(SELECT id FROM jabatan WHERE nama_jabatan=? LIMIT 1) AND n.tahun_ajaran_id=(SELECT id FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1) WHERE s.id=? LIMIT 1");
             $sw_q->bind_param("si", $mata_pelajaran, $siswa_id);
             $sw_q->execute();
