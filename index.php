@@ -649,4 +649,38 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+<!-- Snow/Flower Overlay -->
+<canvas id="snow-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>
+<script>
+(function(){
+  const c = document.getElementById('snow-canvas');
+  const ctx = c.getContext('2d');
+  let W, H, flakes = [];
+  function resize(){ W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+  const N = 60;
+  for (let i=0;i<N;i++){
+    flakes.push({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*3+1,
+      vy: Math.random()*0.8+0.3,
+      vx: Math.random()*0.6-0.3,
+      a: Math.random()*Math.PI*2
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    flakes.forEach(f=>{
+      f.y += f.vy; f.x += f.vx + Math.sin(f.a)*0.3; f.a += 0.01;
+      if (f.y > H) { f.y = -5; f.x = Math.random()*W; }
+      if (f.x > W) f.x = 0; if (f.x < 0) f.x = W;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
