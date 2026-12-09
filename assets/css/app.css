@@ -38,10 +38,8 @@ html {
 
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--bg-body);
-    background-image: url('/siswa/360_F_409812204_DB79pC30Mid4zQgUwEFOMbniRhzUUk2X.jpg');
-    background-size: cover;
-    background-position: center;
+    background-color: #1e40af;
+    background-image: linear-gradient(160deg, #0ea5e9 0%, #1d4ed8 30%, #1e40af 60%, #1e3a8a 100%);
     background-attachment: fixed;
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
