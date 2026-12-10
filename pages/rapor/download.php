@@ -10,6 +10,13 @@ require_guru_or_admin();
 $filter_kelas = intval($_GET['kelas'] ?? 0);
 $filter_nama = trim($_GET['nama'] ?? '');
 
+// Wali kelas hanya boleh download rekap rombel yang diampunya
+if (get_user_role() !== 'admin' && $filter_kelas > 0 && !is_wali_kelas($conn, $filter_kelas)) {
+    http_response_code(403);
+    echo 'Akses ditolak — hanya wali kelas rombel tersebut';
+    exit;
+}
+
 $ta_aktif = $conn->query("SELECT * FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();
 $semester = $ta_aktif['semester'] ?? 'Ganjil';
 $tahun_nama = $ta_aktif['nama'] ?? date('Y') . '/' . (date('Y') + 1);
@@ -243,8 +250,17 @@ fwrite($out, "\xEF\xBB\xBF"); // BOM
 fputcsv($out, ['REKAP NILAI — ' . ($ta_aktif['nama'] ?? '') . ' · Semester ' . ($semester ?? '-')]);
 fputcsv($out, ['Sekolah: ' . ($sekolah['nama_sekolah'] ?? '')]);
 fputcsv($out, $headers);
+function csv_sanitize_cell($v) {
+    if (!is_string($v)) return $v;
+    // Formulasi injection: kolom yang dimulai dengan =, +, -, @, tab
+    if (strlen($v) > 0 && in_array($v[0], ['=', '+', '-', '@', "\t"])) {
+        return "'" . $v;
+    }
+    return $v;
+}
+
 foreach ($rows as $r) {
-    fputcsv($out, $r);
+    fputcsv($out, array_map('csv_sanitize_cell', $r));
 }
 fclose($out);
 exit;

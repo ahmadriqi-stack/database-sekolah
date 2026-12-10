@@ -36,8 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'insta
     redirect(base_url('/pages/ekskul/tambah.php'));
 }
 
-$bootstrap_msg = eskkul_bootstrap_schema($conn);
-$ensure_err = eskkul_force_ensure($conn);
+$bootstrap_msg = '';
+$ensure_err = '';
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') !== 'install_schema') {

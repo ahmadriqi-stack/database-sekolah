@@ -26,8 +26,8 @@ foreach ($apiKeys as $key) {
         $masked = substr($decrypted, 0, 6) . '...' . substr($decrypted, -4);
         echo "$key: $masked [ENCRYPTED ✅]\n";
     } else {
-        $masked = substr($raw, 0, 6) . '...' . substr($raw, -4);
-        echo "$key: $masked [PLAINTEXT ⚠️ - jalankan encrypt_api_keys.php]\n";
+        $masked = '[PLAINTEXT ⚠️ - jalankan encrypt_api_keys.php]';
+        echo "$key: $masked\n";
     }
 }
 ?>

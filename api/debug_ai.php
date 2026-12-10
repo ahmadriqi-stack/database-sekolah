@@ -24,7 +24,7 @@ if (empty($apiKey)) {
 }
 
 echo "1. Menguji API Key...\n";
-echo "   Key: " . substr($apiKey, 0, 4) . '****' . "\n";
+echo "   Key: [masked]\n";
 echo "   Length: " . strlen($apiKey) . "\n\n";
 
 echo "2. Menguji permintaan sederhana...\n";

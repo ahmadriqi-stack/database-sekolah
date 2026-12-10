@@ -184,7 +184,7 @@ function handleScan() {
     }
 
     $stmt = $conn->prepare("INSERT INTO absensi_siswa (siswa_id, rombel_id, tanggal, status, keterangan) VALUES (?, ?, ?, ?, 'Scan QR')");
-    $stmt->bind_param("iisis", $siswa_id, $rombel_id, $tanggal, $status);
+    $stmt->bind_param("iiss", $siswa_id, $rombel_id, $tanggal, $status);
     if (!$stmt->execute()) {
         $stmt->close();
         $stmt = $conn->prepare("INSERT INTO absensi_siswa (siswa_id, rombel_id, tanggal, status, keterangan) VALUES (?, ?, ?, 'hadir', 'Scan QR')");

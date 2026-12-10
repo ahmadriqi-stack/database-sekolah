@@ -16,6 +16,23 @@ if (!$jabatan_id) {
     redirect(base_url('/pages/psts/index.php'));
 }
 
+// Guru hanya boleh akses mata pelajaran yang diampunya
+if (get_user_role() !== 'admin') {
+    $guru_id = get_current_guru_id();
+    $stmt_own = $conn->prepare("SELECT 1 FROM guru_jabatan WHERE guru_id=? AND jabatan_id=? LIMIT 1");
+    if ($stmt_own) {
+        $stmt_own->bind_param("ii", $guru_id, $jabatan_id);
+        $stmt_own->execute();
+        $owned = (bool)$stmt_own->get_result()->fetch_row();
+        $stmt_own->close();
+        if (!$owned) {
+            set_flash('danger', 'Anda tidak mengajar mata pelajaran ini.');
+            redirect(base_url('/pages/psts/index.php'));
+            exit;
+        }
+    }
+}
+
 // Data mapel
 $mapel = fetch_one($conn, "SELECT * FROM jabatan WHERE id=?", [$jabatan_id], "i");
 if (!$mapel) {

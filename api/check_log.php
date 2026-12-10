@@ -48,7 +48,7 @@ if (file_exists($logFile)) {
 echo "\n=== Direct Test ===\n";
 
 $testKonten = ['full_html' => '<h5>Test</h5><p>Ini test konten</p>'];
-$testJson = json_encode($testKonten, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_UNICODE);
+$testJson = json_encode($testKonten, JSON_UNESCAPED_UNICODE);
 echo "json_encode result type: " . gettype($testJson) . "\n";
 echo "json_encode result: " . htmlspecialchars($testJson) . "\n\n";
 

@@ -9,6 +9,13 @@ require_guru_or_admin();
 $filter_kelas = intval($_GET['kelas'] ?? 0);
 $filter_nama = trim($_GET['nama'] ?? '');
 
+// Wali kelas hanya boleh cetak rekap rombel yang diampunya
+if (get_user_role() !== 'admin' && $filter_kelas > 0 && !is_wali_kelas($conn, $filter_kelas)) {
+    http_response_code(403);
+    echo 'Akses ditolak — hanya wali kelas rombel tersebut';
+    exit;
+}
+
 $ta_aktif = $conn->query("SELECT * FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();
 $semester = $ta_aktif['semester'] ?? 'Ganjil';
 $tahun_nama = $ta_aktif['nama'] ?? date('Y') . '/' . (date('Y') + 1);
@@ -150,7 +157,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <p>Tidak ada data siswa ditemukan</p>
         </div>
     <?php else: ?>
-    <div class="rp-print-table">
+    <table class="rp-print-table">
         <thead>
             <tr>
                 <th style="width:5%;">No</th>
@@ -215,7 +222,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 <td class="fw-bold" colspan="6"><?= $total_showing ?></td>
             </tr>
         </tfoot>
-    </div>
+    </table>
     <?php endif; ?>
 </div>
 

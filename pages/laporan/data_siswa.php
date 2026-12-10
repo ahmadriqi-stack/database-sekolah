@@ -28,8 +28,20 @@ $stmt->execute();
 $siswas = $stmt->get_result();
 
 // Stats
-$total = $conn->query("SELECT COUNT(*) as jml FROM siswa WHERE status='aktif'")->fetch_assoc()['jml'] ?? 0;
-$per_kelas = $conn->query("SELECT r.nama_kelas, COUNT(s.id) as jml FROM siswa s LEFT JOIN rombel r ON s.rombel_id=r.id WHERE s.status='aktif' GROUP BY r.id, r.nama_kelas ORDER BY r.tingkat, r.nama_kelas");
+$total = $conn->prepare("SELECT COUNT(*) as jml FROM siswa WHERE status='aktif' " . ($kelas_id ? "AND rombel_id=?" : ""));
+if ($kelas_id) {
+    $total->bind_param('i', $kelas_id);
+}
+$total->execute();
+$total = $total->get_result()->fetch_assoc()['jml'] ?? 0;
+$total->close();
+
+$per_kelas = $conn->prepare("SELECT r.nama_kelas, COUNT(s.id) as jml FROM siswa s LEFT JOIN rombel r ON s.rombel_id=r.id WHERE s.status='aktif' " . ($kelas_id ? "AND s.rombel_id=?" : "") . " GROUP BY r.id, r.nama_kelas ORDER BY r.tingkat, r.nama_kelas");
+if ($kelas_id) {
+    $per_kelas->bind_param('i', $kelas_id);
+}
+$per_kelas->execute();
+$per_kelas = $per_kelas->get_result();
 
 $rombels = $conn->query("SELECT id, nama_kelas FROM rombel ORDER BY tingkat, nama_kelas");
 

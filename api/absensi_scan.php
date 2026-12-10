@@ -23,7 +23,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 // Scan absensi hanya admin/guru/wali_kelas
-if (!in_array(get_user_role(), ['admin', 'guru'])) {
+if (!in_array(get_user_role(), ['admin', 'guru', 'wali_kelas'])) {
     http_response_code(403);
     echo json_encode(['success' => false, 'error' => 'Hanya admin/guru yang dapat melakukan scan absensi']);
     exit();
@@ -97,6 +97,13 @@ if ($type === 'SISWA') {
     }
 
     $rombelId = $siswa['rombel_id'];
+
+    // Scope: wali kelas hanya boleh scan siswa rombel yang diampunya
+    if (get_user_role() !== 'admin' && !is_wali_kelas($conn, $rombelId)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Akses ditolak — hanya wali kelas rombel tersebut']);
+        exit();
+    }
 
     // Cek sudah scan hari ini
     $check = $conn->prepare("SELECT id FROM absensi_siswa WHERE siswa_id=? AND tanggal=?");

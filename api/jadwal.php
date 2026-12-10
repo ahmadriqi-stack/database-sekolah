@@ -168,9 +168,9 @@ switch ($action) {
 
         $stmt = $conn->prepare($sql);
         if ($exclude_id > 0) {
-            $stmt->bind_param("issisi", $rombel_id, $hari, $tahun_ajaran_id, $jam_selesai, $jam_mulai, $exclude_id);
+            $stmt->bind_param("issisi", $rombel_id, $hari, $tahun_ajaran_id, $jam_mulai, $jam_selesai, $exclude_id);
         } else {
-            $stmt->bind_param("issis", $rombel_id, $hari, $tahun_ajaran_id, $jam_selesai, $jam_mulai);
+            $stmt->bind_param("issis", $rombel_id, $hari, $tahun_ajaran_id, $jam_mulai, $jam_selesai);
         }
         $stmt->execute();
         $result = $stmt->get_result();
@@ -204,9 +204,9 @@ switch ($action) {
 
             $stmt2 = $conn->prepare($sql2);
             if ($exclude_id > 0) {
-                $stmt2->bind_param("issisi", $guru_id, $hari, $tahun_ajaran_id, $jam_selesai, $jam_mulai, $exclude_id);
+                $stmt2->bind_param("issisi", $guru_id, $hari, $tahun_ajaran_id, $jam_mulai, $jam_selesai, $exclude_id);
             } else {
-                $stmt2->bind_param("issis", $guru_id, $hari, $tahun_ajaran_id, $jam_selesai, $jam_mulai);
+                $stmt2->bind_param("issis", $guru_id, $hari, $tahun_ajaran_id, $jam_mulai, $jam_selesai);
             }
             $stmt2->execute();
             $result2 = $stmt2->get_result();
@@ -246,7 +246,15 @@ switch ($action) {
             exit();
         }
         if (get_user_role() !== 'admin' && $edit_id > 0) {
-            $owned = q_int($conn, "SELECT id FROM jadwal_pelajaran WHERE id=? AND rombel_id=?", $edit_id);
+            $stmt = $conn->prepare("SELECT id FROM jadwal_pelajaran WHERE id=? AND rombel_id=? LIMIT 1");
+            if (!$stmt) {
+                echo json_encode(['success' => false, 'error' => 'Gagal memverifikasi jadwal']);
+                exit();
+            }
+            $stmt->bind_param("ii", $edit_id, $rombel_id);
+            $stmt->execute();
+            $owned = (bool)$stmt->get_result()->fetch_row();
+            $stmt->close();
             if (!$owned) {
                 echo json_encode(['success' => false, 'error' => 'Jadwal tidak ditemukan atau bukan rombel yang Anda kelola']);
                 exit();
@@ -378,7 +386,7 @@ switch ($action) {
             if ($edit_id > 0) $sql .= " AND j.id != ?";
             $stmt = $conn->prepare($sql);
             if ($edit_id > 0) {
-                $stmt->bind_param("issisi", $rombel_id, $hari, $tahun_ajaran_id, $jam_selesai, $jam_mulai, $edit_id);
+                $stmt->bind_param("issisi", $rombel_id, $hari, $tahun_ajaran_id, $jam_mulai, $jam_selesai, $edit_id);
             } else {
                 $stmt->bind_param("issis", $rombel_id, $hari, $tahun_ajaran_id, $jam_selesai, $jam_mulai);
             }
@@ -400,7 +408,7 @@ switch ($action) {
                 if ($edit_id > 0) $sql2 .= " AND j.id != ?";
                 $stmt2 = $conn->prepare($sql2);
                 if ($edit_id > 0) {
-                    $stmt2->bind_param("issisi", $guru_id, $hari, $tahun_ajaran_id, $jam_selesai, $jam_mulai, $edit_id);
+                    $stmt2->bind_param("issisi", $guru_id, $hari, $tahun_ajaran_id, $jam_mulai, $jam_selesai, $edit_id);
                 } else {
                     $stmt2->bind_param("issis", $guru_id, $hari, $tahun_ajaran_id, $jam_selesai, $jam_mulai);
                 }

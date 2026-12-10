@@ -21,6 +21,27 @@ $sql = "SELECT s.id, s.nis, s.nisn, s.nama_lengkap, s.jenis_kelamin,
 $params = [];
 $types = '';
 
+// Guru non-admin hanya melihat siswa rombel yang diampunya
+if (get_user_role() !== 'admin') {
+    $guru_id = get_current_guru_id();
+    $allowed_rombels = [];
+    if ($guru_id > 0) {
+        $st = $conn->prepare("SELECT DISTINCT rombel_id FROM guru_jabatan WHERE guru_id=? UNION SELECT DISTINCT rombel_id FROM guru_mapel WHERE guru_id=?");
+        $st->bind_param('ii', $guru_id, $guru_id);
+        $st->execute();
+        $res = $st->get_result();
+        while ($r = $res->fetch_row()) { $allowed_rombels[] = intval($r[0]); }
+        $st->close();
+    }
+    if (empty($allowed_rombels)) {
+        $sql .= " AND 1=0";
+    } else {
+        $placeholders = implode(',', array_fill(0, count($allowed_rombels), '?'));
+        $sql .= " AND s.rombel_id IN ($placeholders)";
+        foreach ($allowed_rombels as $rid) { $params[] = $rid; $types .= 'i'; }
+    }
+}
+
 if ($kelas_id > 0) {
     $sql .= " AND s.rombel_id = ?";
     $params[] = $kelas_id;
@@ -48,6 +69,12 @@ while ($row = $siswa_list->fetch_assoc()) {
     if ($selected === null) $selected = $row;
     if ($siswa_id > 0 && (int)$row['id'] === $siswa_id) $selected = $row;
 }
+
+// Non-admin: tolak jika siswa yang dipilih bukan rombel yang diampu
+if ($selected && get_user_role() !== 'admin' && !is_wali_kelas($conn, intval($selected['rombel_id'] ?? 0))) {
+    $selected = null;
+}
+
 $siswa_list ? $siswa_list->data_seek(0) : null;
 
 $nama_ayah_tampil = trim((string)($selected['nama_ayah'] ?? ''));

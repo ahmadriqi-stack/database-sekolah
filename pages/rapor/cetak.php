@@ -15,6 +15,13 @@ if ($stmt_s) {
 }
 if (!$siswa) { set_flash('danger', 'Siswa tidak ditemukan!'); redirect(base_url('/pages/rapor/index.php')); }
 
+// Wali kelas hanya boleh cetak rapor siswa rombel yang diampunya
+if (get_user_role() !== 'admin' && !is_wali_kelas($conn, intval($siswa['rombel_id'] ?? 0))) {
+    http_response_code(403);
+    echo 'Akses ditolak — hanya wali kelas rombel tersebut';
+    exit;
+}
+
 $sekolah = $conn->query("SELECT * FROM sekolah LIMIT 1")->fetch_assoc();
 if (!is_array($sekolah)) $sekolah = [];
 $ta_aktif = $conn->query("SELECT * FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();

@@ -57,6 +57,34 @@ if ($filter_kelas <= 0) {
     if ($filter_kelas <= 0) $filter_kelas = $first_rombel_id;
 }
 
+// Guru non-admin hanya boleh rekap rombel yang diampu
+if (get_user_role() !== 'admin') {
+    $guru_id = get_current_guru_id();
+    $allowed_rombels = [];
+    if ($guru_id > 0) {
+        $st = $conn->prepare("SELECT DISTINCT rombel_id FROM guru_jabatan WHERE guru_id=? UNION SELECT DISTINCT rombel_id FROM guru_mapel WHERE guru_id=?");
+        $st->bind_param('ii', $guru_id, $guru_id);
+        $st->execute();
+        $res = $st->get_result();
+        while ($r = $res->fetch_row()) { $allowed_rombels[] = intval($r[0]); }
+        $st->close();
+    }
+    if ($filter_kelas > 0 && !in_array($filter_kelas, $allowed_rombels, true)) {
+        http_response_code(403);
+        echo 'Akses ditolak — hanya wali kelas rombel tersebut';
+        exit;
+    }
+    if ($filter_kelas <= 0) {
+        if (!empty($allowed_rombels)) {
+            $filter_kelas = $allowed_rombels[0];
+        } else {
+            http_response_code(403);
+            echo 'Akses ditolak — Anda tidak diampu rombel manapun';
+            exit;
+        }
+    }
+}
+
 // Ambil info rombel terpilih
 $current_rombel = null;
 foreach ($all_rombels as $r) {
@@ -66,8 +94,8 @@ foreach ($all_rombels as $r) {
     }
 }
 $tingkat_kelas = intval($current_rombel['tingkat'] ?? 8);
-$wali_nama = $current_rombel['wali_nama'] ?? 'Nurul Habiki, S.Pd., Gr';
-$wali_nip = $current_rombel['wali_nip'] ?? '916514-0722-6011';
+$wali_nama = $current_rombel['wali_nama'] ?? '-';
+$wali_nip = $current_rombel['wali_nip'] ?? '-';
 
 // ─── Match Tingkat Mapel ───
 if (!function_exists('jabatan_tingkat_match')) {

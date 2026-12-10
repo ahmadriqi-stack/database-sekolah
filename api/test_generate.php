@@ -47,7 +47,7 @@ if (empty($groqKey)) {
 }
 
 echo "Provider: $provider\n";
-echo "Key: " . substr($groqKey, 0, 6) . "...\n\n";
+echo "Key: [masked]\n\n";
 
 // Build prompt
 $context = "Mata Pelajaran: Matematika\nKelas: 7\nFase: F\nTema: Bilangan Bulat\nSub Tema: Operasi Hitung Bilangan Bulat\nAlokasi Waktu: 2 JP x 1 pertemuan";

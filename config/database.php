@@ -32,7 +32,12 @@ define('DB_NAME', getenv('DB_NAME') ?: 'db_erapor');
 
 // Load APP_KEY for decrypting DB_PASS
 if (!defined('APP_KEY')) {
-    require_once __DIR__ . '/app_key.php';
+    $appKeyFile = __DIR__ . '/app_key.php';
+    if (file_exists($appKeyFile)) {
+        require_once $appKeyFile;
+    } else {
+        define('APP_KEY', '');
+    }
 }
 
 // Decrypt DB_PASS if encrypted (format: enc:base64(iv::ciphertext))

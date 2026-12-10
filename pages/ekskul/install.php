@@ -150,8 +150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     "GRANT SELECT, INSERT, UPDATE, DELETE ON `$dbName`.ekskul_jadwal TO '{$appUser}'@'localhost'",
                     "GRANT SELECT, INSERT, UPDATE, DELETE ON `$dbName`.ekskul TO '{$appUser}'@'127.0.0.1'",
                     "GRANT SELECT, INSERT, UPDATE, DELETE ON `$dbName`.ekskul_jadwal TO '{$appUser}'@'127.0.0.1'",
-                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `$dbName`.ekskul TO '{$appUser}'@'%'",
-                    "GRANT SELECT, INSERT, UPDATE, DELETE ON `$dbName`.ekskul_jadwal TO '{$appUser}'@'%'",
                 ];
                 $grantOk = 0;
                 foreach ($grantSqls as $g) {
@@ -201,7 +199,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $table_ok = eskkul_ready($conn);
-$ensure_err = eskkul_force_ensure($conn);
+$ensure_err = '';
 
 require_once __DIR__ . '/../../includes/header.php';
 ?>

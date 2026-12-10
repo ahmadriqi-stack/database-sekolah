@@ -24,10 +24,15 @@ echo "Use this file for debugging, setup, and maintenance tasks.\n\n";
 echo "Database: " . DB_NAME . "\n";
 echo "Connection: " . ($conn->connect_error ? "FAILED" : "OK") . "\n\n";
 
-// List all tables
+// List all tables (capped to limit diagnostic output)
 $tables = $conn->query("SHOW TABLES");
 echo "Tables:\n";
+$n = 0;
 while ($t = $tables->fetch_row()) {
+    if ($n++ >= 100) {
+        echo "  ... (more tables truncated)\n";
+        break;
+    }
     echo "  - {$t[0]}\n";
 }
 ?>

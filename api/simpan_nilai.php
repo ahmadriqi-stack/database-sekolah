@@ -47,6 +47,23 @@ if (!$rombel_id || !$ta_id) {
     exit;
 }
 
+// Validasi tahun_ajaran_id di sisi server: hanya TA aktif yang boleh diedit.
+$ta_check = $conn->prepare("SELECT id, is_aktif FROM tahun_ajaran WHERE id=? LIMIT 1");
+if (!$ta_check) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'error' => 'Gagal memvalidasi tahun ajaran']);
+    exit;
+}
+$ta_check->bind_param("i", $ta_id);
+$ta_check->execute();
+$ta_row = $ta_check->get_result()->fetch_assoc();
+$ta_check->close();
+if (!$ta_row || intval($ta_row['is_aktif']) !== 1) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'error' => 'Tahun ajaran tidak aktif atau tidak ditemukan']);
+    exit;
+}
+
 // Guru mapel boleh menyimpan nilai mata pelajaran; data rapor tetap wali/admin.
 $is_admin = (get_user_role() === 'admin');
 if (!$is_admin && get_user_role() !== 'guru') {

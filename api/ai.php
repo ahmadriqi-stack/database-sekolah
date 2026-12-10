@@ -979,7 +979,26 @@ if ($action === 'transcribe_audio' || $action === 'transcribe_audio_form') {
     // JSON base64 (legacy)
     } elseif (!empty($input['audio_base64'])) {
         $mimeType = trim($input['mime_type'] ?? 'audio/mpeg');
-        $audioData = base64_decode(trim($input['audio_base64']));
+        $allowedMime = ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4', 'audio/aac', 'audio/webm'];
+        if (!in_array($mimeType, $allowedMime, true)) {
+            echo json_encode(['success' => false, 'error' => 'Tipe audio tidak didukung.']);
+            exit();
+        }
+        $b64 = trim($input['audio_base64']);
+        // Batasi ukuran base64 sebelum decode (maks ~10MB audio ≈ 13MB base64)
+        if (strlen($b64) > 14 * 1024 * 1024) {
+            echo json_encode(['success' => false, 'error' => 'File audio terlalu besar (maks 10 MB).']);
+            exit();
+        }
+        if (!preg_match('/^[A-Za-z0-9+\/=]+$/', $b64)) {
+            echo json_encode(['success' => false, 'error' => 'Data audio tidak valid (base64).']);
+            exit();
+        }
+        $audioData = base64_decode($b64, true);
+        if ($audioData === false) {
+            echo json_encode(['success' => false, 'error' => 'Gagal mendekode data audio.']);
+            exit();
+        }
         error_log("Transcribe JSON: provider=$provider, mime=$mimeType, data_len=" . strlen($audioData));
 
     } else {

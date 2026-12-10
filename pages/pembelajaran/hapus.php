@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 check_csrf();
 
-$id = intval($_GET['id'] ?? $_POST['id'] ?? 0);
+$id = intval($_POST['id'] ?? 0);
 if (!$id) {
     set_flash('danger', 'ID tidak valid');
     header('Location: ' . base_url('/pages/pembelajaran/index.php'));

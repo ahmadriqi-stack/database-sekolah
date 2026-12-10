@@ -152,7 +152,7 @@ $zipOk = false;
 if (class_exists('ZipArchive')) {
     $zip = new ZipArchive();
     if ($zip->open($zipFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
-        $includeDirs = ['_private', 'uploads', 'assets/uploads', 'database'];
+        $includeDirs = ['_private', 'uploads', 'assets/uploads'];
         // also any top-level data-ish dirs commonly used
         foreach (['uploads', 'files', 'media', 'docs'] as $d) {
             if (is_dir($root . '/' . $d) && !in_array($d, $includeDirs, true)) {
@@ -214,6 +214,21 @@ $mf .= "ZIP: " . ($zipOk ? basename($zipFile) . ' size=' . @filesize($zipFile) :
 $mf .= "\nLog:\n" . implode("\n", $log) . "\n";
 file_put_contents($manifest, $mf);
 
+// ─── Retention: simpan 5 backup terakhir, hapus yang lebih lama ────
+$keep = 5;
+$bakFiles = [];
+foreach (['db_erapor-', 'files-', 'MANIFEST-', 'secrets-'] as $prefix) {
+    $it = new RegexIterator(
+        new FilesystemIterator($backupDir, FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS),
+        '/^' . preg_quote($prefix, '/') . '/'
+    );
+    foreach ($it as $f) $bakFiles[] = $f->getPathname();
+}
+usort($bakFiles, fn($a, $b) => filemtime($b) <=> filemtime($a));
+foreach (array_slice($bakFiles, $keep) as $old) {
+    @unlink($old);
+    bak_log('Retention hapus: ' . basename($old));
+}
 bak_log('DONE.');
 bak_log('Folder: ' . $backupDir);
 echo "\n=== BACKUP SELESAI ===\n";

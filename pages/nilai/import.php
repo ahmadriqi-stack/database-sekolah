@@ -18,6 +18,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file_excel'])) {
     } elseif ($file['error'] !== UPLOAD_ERR_OK) {
         $error = 'Gagal upload file!';
     } else {
+        // Guru hanya boleh import untuk rombel+jabatan yang ditugaskan padanya
+        if (get_user_role() !== 'admin') {
+            $guru_id = get_current_guru_id();
+            $stmt_own = $conn->prepare("SELECT 1 FROM guru_jabatan WHERE guru_id=? AND rombel_id=? AND jabatan_id=? LIMIT 1");
+            if ($stmt_own) {
+                $stmt_own->bind_param("iii", $guru_id, $rombel_id, $jabatan_id);
+                $stmt_own->execute();
+                $owned = (bool)$stmt_own->get_result()->fetch_row();
+                $stmt_own->close();
+                if (!$owned) {
+                    $error = 'Anda tidak ditugaskan mengajar jabatan ini di kelas ini.';
+                }
+            }
+        }
+
+        if (empty($error)) {
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 
         if (!in_array($ext, ['xlsx', 'csv'])) {
@@ -60,6 +76,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file_excel'])) {
                     $tugas = floatval($row[1] ?? 0);
                     $uts = floatval($row[2] ?? 0);
                     $uas = floatval($row[3] ?? 0);
+                    foreach (['tugas' => $tugas, 'uts' => $uts, 'uas' => $uas] as $nm => $val) {
+                        if ($val < 0 || $val > 100) {
+                            $error = "Nilai $nm untuk NIS $nis di luar rentang 0–100: $val";
+                            break 2;
+                        }
+                    }
                     $akhir = round(($tugas * 0.3) + ($uts * 0.3) + ($uas * 0.4), 2);
 
                     // Cari siswa berdasarkan NIS (menggunakan prepared statement)
@@ -95,12 +117,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['file_excel'])) {
                     $stmt->close();
                 }
 
-                $message = "Import selesai! Berhasil: $imported, Gagal/Skip: $skipped";
+                if (empty($error)) {
+                    $message = "Import selesai! Berhasil: $imported, Gagal/Skip: $skipped";
+                }
             } else {
                 $error = 'Gagal membaca file atau file kosong!';
             }
         }
     }
+}
 }
 
 $rombels = $conn->query("SELECT id, nama_kelas FROM rombel ORDER BY tingkat, nama_kelas");

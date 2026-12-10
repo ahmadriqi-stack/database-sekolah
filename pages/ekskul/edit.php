@@ -8,7 +8,6 @@ if (!$conn) {
     http_response_code(500);
     exit('Koneksi database gagal.');
 }
-eskkul_bootstrap_schema($conn);
 
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $e = null;

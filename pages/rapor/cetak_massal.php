@@ -5,6 +5,34 @@ require_guru_or_admin();
 
 $kelas_id = intval($_GET['kelas'] ?? 0);
 
+// Wali kelas hanya boleh cetak massal rombel yang diampunya
+if (get_user_role() !== 'admin') {
+    $guru_id = get_current_guru_id();
+    $allowed_rombels = [];
+    if ($guru_id > 0) {
+        $st = $conn->prepare("SELECT DISTINCT rombel_id FROM guru_jabatan WHERE guru_id=? UNION SELECT DISTINCT rombel_id FROM guru_mapel WHERE guru_id=?");
+        $st->bind_param('ii', $guru_id, $guru_id);
+        $st->execute();
+        $res = $st->get_result();
+        while ($r = $res->fetch_row()) { $allowed_rombels[] = intval($r[0]); }
+        $st->close();
+    }
+    if ($kelas_id > 0 && !in_array($kelas_id, $allowed_rombels, true)) {
+        http_response_code(403);
+        echo 'Akses ditolak — hanya wali kelas rombel tersebut';
+        exit;
+    }
+    if ($kelas_id === 0) {
+        if (!empty($allowed_rombels)) {
+            $kelas_id = $allowed_rombels[0];
+        } else {
+            http_response_code(403);
+            echo 'Akses ditolak — Anda tidak diampu rombel manapun';
+            exit;
+        }
+    }
+}
+
 $sekolah = $conn->query("SELECT * FROM sekolah LIMIT 1")->fetch_assoc();
 if (!is_array($sekolah)) $sekolah = [];
 $ta_aktif = $conn->query("SELECT * FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();

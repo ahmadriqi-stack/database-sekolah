@@ -14,7 +14,7 @@ $provider = getSetting($conn, 'ai_provider', 'gemini');
 $apiKey = getSetting($conn, 'gemini_api_key', '');
 
 echo "Provider: $provider\n";
-echo "API Key: " . substr($apiKey, 0, 10) . "..." . substr($apiKey, -4) . "\n";
+echo "API Key: [masked]\n";
 echo "Key length: " . strlen($apiKey) . "\n\n";
 
 if ($provider !== 'gemini') {

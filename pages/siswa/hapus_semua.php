@@ -3,13 +3,15 @@ $page_title = 'Hapus Semua Siswa';
 require_once __DIR__ . '/../../includes/auth.php';
 require_admin();
 
-// CSRF check
-check_csrf();
-
+// Guard method terlebih dahulu sebelum CSRF
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     set_flash('danger', 'Metode tidak diizinkan.');
     redirect(base_url('/pages/siswa/index.php'));
+    exit;
 }
+
+// CSRF check
+check_csrf();
 
 // Get total count before deletion for flash message
 $total_before = $conn->query("SELECT COUNT(*) as cnt FROM siswa")->fetch_assoc()['cnt'];

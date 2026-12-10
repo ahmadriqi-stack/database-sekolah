@@ -7,6 +7,29 @@ $bulan = $_GET['bulan'] ?? date('m');
 $tahun = $_GET['tahun'] ?? date('Y');
 $kelas_id = $_GET['kelas'] ?? '';
 
+// Guru non-admin hanya boleh lihat laporan rombel yang diampu
+if (get_user_role() !== 'admin') {
+    $guru_id = get_current_guru_id();
+    $allowed_rombels = [];
+    if ($guru_id > 0) {
+        $st = $conn->prepare("SELECT DISTINCT rombel_id FROM guru_jabatan WHERE guru_id=? UNION SELECT DISTINCT rombel_id FROM guru_mapel WHERE guru_id=?");
+        $st->bind_param('ii', $guru_id, $guru_id);
+        $st->execute();
+        $res = $st->get_result();
+        while ($r = $res->fetch_row()) { $allowed_rombels[] = intval($r[0]); }
+        $st->close();
+    }
+    if (empty($allowed_rombels)) {
+        $kelas_id = '';
+    } elseif ($kelas_id !== '' && !in_array(intval($kelas_id), $allowed_rombels, true)) {
+        http_response_code(403);
+        echo 'Akses ditolak — hanya wali kelas rombel tersebut';
+        exit;
+    } elseif ($kelas_id === '') {
+        $kelas_id = $allowed_rombels[0];
+    }
+}
+
 // Rekap per kelas
 $sql = "SELECT r.nama_kelas, r.id as rombel_id,
         COUNT(DISTINCT s.id) as total_siswa,
