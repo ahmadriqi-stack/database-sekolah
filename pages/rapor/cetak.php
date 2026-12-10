@@ -75,7 +75,7 @@ ob_start();
         @media print {
             .no-print { display: none !important; }
             body { background: none; }
-            .container { width: 100%; max-width: none; margin: 0; }
+            .container { width: 100%; max-width: none; margin: 0; min-height: 290mm; }
             .page-two { page-break-before: always; break-before: page; }
             tr, .box, .sec { page-break-inside: avoid; break-inside: avoid; }
         }
