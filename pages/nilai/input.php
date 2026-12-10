@@ -44,8 +44,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $saved = 0;
 
     if (!$is_admin && !is_wali_kelas($conn, $rombel_post)) {
-        http_response_code(403);
-        exit('Akses ditolak: Anda bukan wali kelas rombel ini.');
+        $guru_id = get_current_guru_id();
+        $is_guru_mapel = false;
+        if ($guru_id) {
+            $stmt = $conn->prepare("SELECT 1 FROM guru_jabatan WHERE guru_id=? AND rombel_id=? LIMIT 1");
+            $stmt->bind_param("ii", $guru_id, $rombel_post);
+            $stmt->execute();
+            $is_guru_mapel = (bool)$stmt->get_result()->fetch_row();
+            $stmt->close();
+        }
+        if (!$is_guru_mapel) {
+            http_response_code(403);
+            exit('Akses ditolak: Anda bukan wali kelas atau guru mapel rombel ini.');
+        }
     }
     $submitted_ids = array_unique(array_merge(
         array_keys(is_array($_POST['nilai'] ?? null) ? $_POST['nilai'] : []),
