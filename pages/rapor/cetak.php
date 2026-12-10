@@ -3,6 +3,12 @@ $page_title = 'Cetak Rapor';
 require_once __DIR__ . '/../../includes/auth.php';
 require_guru_or_admin();
 
+// Semua guru (bukan hanya wali kelas) boleh buka cetak rapor.
+$sekolah = $conn->query("SELECT * FROM sekolah LIMIT 1")->fetch_assoc();
+if (!is_array($sekolah)) $sekolah = [];
+$ta_aktif = $conn->query("SELECT * FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();
+if (!is_array($ta_aktif)) $ta_aktif = [];
+
 $siswa_id = intval($_GET['id'] ?? 0);
 if (!$siswa_id) redirect(base_url('/pages/rapor/index.php'));
 
@@ -14,18 +20,6 @@ if ($stmt_s) {
     $stmt_s->close();
 }
 if (!$siswa) { set_flash('danger', 'Siswa tidak ditemukan!'); redirect(base_url('/pages/rapor/index.php')); }
-
-// Wali kelas hanya boleh cetak rapor siswa rombel yang diampunya
-if (get_user_role() !== 'admin' && !is_wali_kelas($conn, intval($siswa['rombel_id'] ?? 0))) {
-    http_response_code(403);
-    echo 'Akses ditolak — hanya wali kelas rombel tersebut';
-    exit;
-}
-
-$sekolah = $conn->query("SELECT * FROM sekolah LIMIT 1")->fetch_assoc();
-if (!is_array($sekolah)) $sekolah = [];
-$ta_aktif = $conn->query("SELECT * FROM tahun_ajaran WHERE is_aktif=1 LIMIT 1")->fetch_assoc();
-if (!is_array($ta_aktif)) $ta_aktif = [];
 
 require __DIR__ . '/_rapor_data.php';
 
