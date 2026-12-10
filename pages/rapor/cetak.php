@@ -40,7 +40,7 @@ ob_start();
         @page { size: 210mm 330mm; margin: 4mm 15mm 18mm; }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.25; color: #111; background: #fff; margin: 0; padding: 0; }
-        .container { width: 210mm; margin: 0 auto; }
+        .container { width: 100%; margin: 0 auto; min-height: 290mm; }
         .no-print { margin-bottom: 10px; text-align: right; }
         .btn-print { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; border: none; padding: 8px 18px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
         .btn-back { background: #6b7280; color: #fff; border: none; padding: 8px 18px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; }
