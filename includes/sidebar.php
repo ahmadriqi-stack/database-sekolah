@@ -102,6 +102,7 @@ function canAccess($roles) {
                     <a class="sidebar-link <?= ($current_page=='nisn.php')?'active':'' ?>" href="<?= base_url('/pages/siswa/nisn.php') ?>"><i class="bi bi-upc-scan"></i><span>Cari NISN</span></a>
                     <?php if (canAccess('admin')): ?>
                     <a class="sidebar-link <?= ($current_page=='akun.php')?'active':'' ?>" href="<?= base_url('/pages/guru/akun.php') ?>"><i class="bi bi-key"></i><span>Akun Login Guru</span></a>
+                    <a class="sidebar-link <?= ($current_page=='pengaturan_otoritas.php')?'active':'' ?>" href="<?= base_url('/pages/guru/pengaturan_otoritas.php') ?>"><i class="bi bi-shield-check"></i><span>Pengaturan Otoritas Guru</span></a>
                     <?php endif; ?>
                 </div>
             </div>
