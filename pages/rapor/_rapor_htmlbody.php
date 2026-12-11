@@ -74,7 +74,6 @@
                 </td>
             </tr>
             <?php endforeach; ?>
-            <tr><td colspan="4" style="height: 150mm; border: none; padding: 0; margin: 0;"></td></tr>
             <?php else: ?>
             <tr><td colspan="4" class="text-center" style="padding:12px; color:#9ca3af;">Belum ada daftar mata pelajaran</td></tr>
             <?php endif; ?>
