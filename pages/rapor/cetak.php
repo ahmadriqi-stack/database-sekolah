@@ -31,10 +31,11 @@ ob_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RAPOR PSAT KURMER 7B — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
-        @page { size: 210mm 330mm; margin: 4mm 15mm 18mm; }
+        @page { size: 210mm 330mm; margin: 4mm 15mm 3mm; }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-        body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.25; color: #111; background: #fff; margin: 0; padding: 0; }
-        .container { width: 100%; margin: 0 auto; min-height: 305mm; }
+        html { height: 100%; }
+body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.25; color: #111; background: #fff; margin: 0; padding: 0; height: 100%; }
+        .container { width: 100%; margin: 0 auto; min-height: 100%; }
         .no-print { margin-bottom: 10px; text-align: right; }
         .btn-print { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; border: none; padding: 8px 18px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
         .btn-back { background: #6b7280; color: #fff; border: none; padding: 8px 18px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; }
@@ -52,7 +53,8 @@ ob_start();
         .id-table .address-value { white-space: nowrap; text-align: left; }
         .sec { background: #d9e5bd; font-weight: 700; text-transform: uppercase; font-size: 10pt; padding: 3px 4px; border: 1px solid #111; margin-top: 7px; letter-spacing: 0; }
         table.dt { width: 100%; border-collapse: collapse; font-size: 9pt; }
-        table.dt th, table.dt td { border: 1px solid #111; padding: 3px 3px; vertical-align: middle; }
+        table.dt th, table.dt td { border: 1px solid #111; padding: 5px 6px; vertical-align: middle; line-height: 1.4; }
+	table.dt td:last-child { vertical-align: top; }
         table.dt th { background: #d9e5bd; text-align: center; font-weight: 700; font-size: 9pt; }
         table.dt .subject-name { white-space: nowrap; }
         .box { border: 1px solid #111; padding: 7px 4px; min-height: 40px; font-size: 10pt; margin-bottom: 8px; line-height: 1.35; }
@@ -61,7 +63,7 @@ ob_start();
         .sig { width: 100%; margin-top: 13px; border-collapse: collapse; font-size: 10pt; }
         .sig td { text-align: center; vertical-align: top; padding: 2px; }
         .sig-space td { height: 80px; padding: 0; line-height: 80px; }
-        .page-footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: left; font-size: 9pt; color: #111; border-top: 1px solid #111; padding-top: 3px; font-style: normal; z-index: 999; width: 100%; }
+        .page-footer { text-align: left; font-size: 9pt; color: #111; border-top: 1px solid #111; padding-top: 3px; font-style: normal; width: 100%; }
         .page-break { display: block; height: 0; min-height: 0; clear: both; page-break-before: always; break-before: page; }
         .text-center { text-align: center; }
         .text-right { text-align: right; }
@@ -69,9 +71,11 @@ ob_start();
         @media print {
             .no-print { display: none !important; }
             body { background: none; }
-            .container { width: 100%; max-width: none; margin: 0; min-height: 305mm; }
+            .container { width: 100%; max-width: none; margin: 0; min-height: 100%; }
             .page-two { page-break-before: always; break-before: page; }
-            tr, .box, .sec { page-break-inside: avoid; break-inside: avoid; }
+            .box, .sec { page-break-inside: avoid; break-inside: avoid; }
+            table.dt tr { page-break-inside: auto; break-inside: auto; }
+            table.dt td { page-break-inside: auto; break-inside: auto; }
         }
     </style>
 </head>
