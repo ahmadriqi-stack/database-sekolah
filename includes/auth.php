@@ -20,6 +20,12 @@ if (!is_logged_in()) {
     redirect(base_url('/login.php'));
 }
 
+// Sliding expiration: perpanjang cookie session setiap request selama user aktif
+if (is_logged_in() && session_status() === PHP_SESSION_ACTIVE) {
+    $params = session_get_cookie_params();
+    setcookie(session_name(), session_id(), time() + 28800, $params['path'], $params['domain'] ?? '', $params['secure'] ?? false, true);
+}
+
 // Revalidasi sesi (throttle 60 dtk): role/status terbaru dari DB.
 // DB gagal → jangan matikan sesi (try/catch).
 if (is_logged_in() && isset($conn) && $conn instanceof mysqli) {

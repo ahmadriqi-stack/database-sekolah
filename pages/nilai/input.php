@@ -2053,6 +2053,13 @@ async function saveAllAjax() {
             })
         });
 
+        if (resp.status === 401 || (result && result.error === 'Unauthenticated')) {
+            setSaveStatus('error', 'Sesi habis silakan login ulang.');
+            showToast('✗ Sesi habis, silakan login ulang.', 'danger', 4000);
+            setTimeout(() => { window.location.href = '<?= base_url("/login.php") ?>'; }, 1500);
+            return;
+        }
+
         const result = await resp.json();
 
         if (result.success) {

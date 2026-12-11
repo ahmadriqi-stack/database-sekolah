@@ -17,8 +17,8 @@ if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
 ini_set('session.use_trans_sid', 0);          // Jangan tambahkan session ID ke URL
 ini_set('session.sid_length', 48);            // Session ID lebih panjang (default 32)
 ini_set('session.sid_bits_per_character', 6); // 6-bit chars — lebih sulit ditebak
-ini_set('session.gc_maxlifetime', 1800);      // Session expired setelah 30 menit idle
-ini_set('session.cookie_lifetime', 0);        // Cookie expired saat browser ditutup
+ini_set('session.gc_maxlifetime', 28800);     // Session expired setelah 8 jam idle
+ini_set('session.cookie_lifetime', 28800);    // Cookie expired setelah 8 jam
 
 // Mulai session jika belum aktif
 if (session_status() === PHP_SESSION_NONE) {
