@@ -70,7 +70,7 @@ body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.25; color
         table.dt { width: 100%; border-collapse: collapse; font-size: 9pt; }
         table.dt th, table.dt td { border: 1px solid #111; padding: 5px 6px; vertical-align: middle; line-height: 1.4; }
 	table.dt td:last-child { vertical-align: top; }
-        table.dt th { background: #d9e5bd; text-align: center; font-weight: 700; font-size: 9pt; }
+        table.dt th { background: #fff; text-align: center; font-weight: 700; font-size: 9pt; }
         table.dt .subject-name { white-space: nowrap; }
         .box { border: 1px solid #111; padding: 7px 4px; min-height: 40px; font-size: 10pt; margin-bottom: 8px; line-height: 1.35; }
         .decision { width: 62%; border: 1px solid #111; padding: 5px 4px; margin-top: 8px; font-size: 10pt; line-height: 1.3; }
