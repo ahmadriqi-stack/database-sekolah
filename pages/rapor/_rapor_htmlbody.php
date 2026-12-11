@@ -33,7 +33,7 @@
 
     <!-- ═══ INTRAKURIKULER — tanpa kolom Predikat ═══ -->
     <div class="sec">INTRAKURIKULER</div>
-    <table class="dt" style="min-height: 280mm;">
+    <table class="dt">
         <thead>
             <tr>
                 <th style="width:4%;">No</th>
@@ -74,7 +74,7 @@
                 </td>
             </tr>
             <?php endforeach; ?>
-            <tr><td colspan="4" style="height: 170mm; border: none; padding: 0; margin: 0;"></td></tr>
+            <tr><td colspan="4" style="height: 150mm; border: none; padding: 0; margin: 0;"></td></tr>
             <?php else: ?>
             <tr><td colspan="4" class="text-center" style="padding:12px; color:#9ca3af;">Belum ada daftar mata pelajaran</td></tr>
             <?php endif; ?>
