@@ -31,11 +31,26 @@ ob_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RAPOR PSAT KURMER 7B — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
-        @page { size: 210mm 330mm; margin: 4mm 15mm 3mm; }
+        @page { size: 215mm 330mm; margin: 10mm 12mm 12mm 12mm; }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         html { height: 100%; }
 body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.25; color: #111; background: #fff; margin: 0; padding: 0; height: 100%; }
         .container { width: 100%; margin: 0 auto; min-height: 100%; }
+
+        /* Kontainer halaman pertama — footer terkunci di bawah F4 */
+        .halaman-1 { width: 100%; height: 305mm; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; }
+
+        /* Tabel Intrakurikuler */
+        .tabel-rapor { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; line-height: 1.25; }
+        .tabel-rapor th, .tabel-rapor td { border: 1px solid #000; padding: 3px 5px; vertical-align: middle; word-wrap: break-word; }
+        .tabel-rapor thead th { background-color: #d9ead3 !important; font-weight: bold; text-align: center; padding: 4px; }
+        .col-no { width: 5%; text-align: center; }
+        .col-mapel { width: 26%; text-align: left; }
+        .col-nilai { width: 9%; text-align: center; font-weight: bold; }
+        .col-capaian { width: 60%; text-align: justify; font-size: 8pt; }
+
+        /* Footer halaman */
+        .footer-rapor { border-top: 1px solid #000; padding-top: 3px; font-size: 7.5pt; margin-top: auto; }
         .no-print { margin-bottom: 10px; text-align: right; }
         .btn-print { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; border: none; padding: 8px 18px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
         .btn-back { background: #6b7280; color: #fff; border: none; padding: 8px 18px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; }

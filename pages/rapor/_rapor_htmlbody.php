@@ -1,3 +1,4 @@
+<div class="halaman-1">
     <div class="header">
         <div class="header-title">LAPORAN HASIL BELAJAR (RAPOR)</div>
         <div class="header-school"><?= htmlspecialchars($nama_sekolah) ?></div>
@@ -33,13 +34,13 @@
 
     <!-- ═══ INTRAKURIKULER — tanpa kolom Predikat ═══ -->
     <div class="sec">INTRAKURIKULER</div>
-    <table class="dt">
+    <table class="tabel-rapor">
         <thead>
             <tr>
-                <th style="width:4%;">No</th>
-                <th style="width:30%;">Mata Pelajaran</th>
-                <th style="width:10%;">Nilai Akhir</th>
-                <th style="width:56%;">Capaian Pembelajaran</th>
+                <th class="col-no">No</th>
+                <th class="col-mapel">Mata Pelajaran</th>
+                <th class="col-nilai">Nilai Akhir</th>
+                <th class="col-capaian">Capaian Pembelajaran</th>
             </tr>
         </thead>
         <tbody>
@@ -66,12 +67,10 @@
                 }
             ?>
             <tr>
-                <td class="text-center" style="vertical-align: middle;"><?= $no++ ?></td>
-                <td class="subject-name" style="vertical-align: middle;"><?= htmlspecialchars($item['mapel']) ?></td>
-                <td class="text-center fw-bold" style="vertical-align: middle;"><?= $has_nilai ? number_format($item['nilai'], 0, ',', '.') : '–' ?></td>
-                <td style="text-align: justify; text-align-last: left;">
-                    <?= $capaian_display !== '' ? nl2br(htmlspecialchars($capaian_display)) : '' ?>
-                </td>
+                <td class="col-no"><?= $no++ ?></td>
+                <td class="col-mapel"><?= htmlspecialchars($item['mapel']) ?></td>
+                <td class="col-nilai"><?= $has_nilai ? number_format($item['nilai'], 0, ',', '.') : '–' ?></td>
+                <td class="col-capaian"><?= $capaian_display !== '' ? nl2br(htmlspecialchars($capaian_display)) : '' ?></td>
             </tr>
             <?php endforeach; ?>
             <?php else: ?>
@@ -81,6 +80,7 @@
     </table>
 
     <!-- ═══ KOKURIKULER — deskripsi gabungan (pindah halaman) ═══ -->
+    </div>
     <div class="page-break"></div>
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
