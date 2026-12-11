@@ -33,7 +33,7 @@
 
     <!-- ═══ INTRAKURIKULER — tanpa kolom Predikat ═══ -->
     <div class="sec">INTRAKURIKULER</div>
-    <table class="dt" style="min-height: 240mm;">
+    <table class="dt" style="min-height: 280mm;">
         <thead>
             <tr>
                 <th style="width:4%;">No</th>
