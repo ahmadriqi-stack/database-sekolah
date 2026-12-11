@@ -152,6 +152,20 @@ if ($type === 'SISWA') {
         exit();
     }
 
+    // Non-admin hanya boleh absensi diri sendiri: GURU:<id> harus milik user login
+    if (get_user_role() !== 'admin') {
+        $me = $conn->prepare("SELECT id FROM guru WHERE referensi_id=? LIMIT 1");
+        $me->bind_param("i", $_SESSION['user_id'] ?? 0);
+        $me->execute();
+        $me_row = $me->get_result()->fetch_assoc();
+        $me->close();
+        if (!$me_row || $me_row['id'] !== $id) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'error' => 'Hanya boleh absensi diri sendiri.']);
+            exit();
+        }
+    }
+
     // Cek sudah scan hari ini
     $check = $conn->prepare("SELECT id FROM absensi_guru WHERE guru_id=? AND tanggal=?");
     $check->bind_param("is", $id, $tanggal);

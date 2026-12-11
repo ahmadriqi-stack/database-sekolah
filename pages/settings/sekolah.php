@@ -53,8 +53,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Hapus logo
     if (isset($_POST['hapus_logo']) && $logo_path) {
-        if (file_exists(__DIR__ . '/../../' . $logo_path)) {
-            unlink(__DIR__ . '/../../' . $logo_path);
+        $base = realpath(__DIR__ . '/../../uploads/logo');
+        $old = realpath(__DIR__ . '/../../' . $logo_path);
+        if ($base && $old && strpos($old, $base) === 0 && is_file($old)) {
+            unlink($old);
         }
         $logo_path = null;
     }

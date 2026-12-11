@@ -109,10 +109,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $targetPath = $uploadDir . '/' . $filename;
 
                     if (move_uploaded_file($_FILES['foto']['tmp_name'], $targetPath)) {
-                    if ($foto_path && file_exists(__DIR__ . '/../../' . $foto_path)) {
-                        unlink(__DIR__ . '/../../' . $foto_path);
-                    }
-                    $foto_path = 'uploads/guru/' . $filename;
+                        if ($foto_path && file_exists(__DIR__ . '/../../' . $foto_path)) {
+                            $base = realpath(__DIR__ . '/../../uploads/guru');
+                            $old = realpath(__DIR__ . '/../../' . $foto_path);
+                            if ($base && $old && strpos($old, $base) === 0 && is_file($old)) {
+                                unlink($old);
+                            }
+                        }
+                        $foto_path = 'uploads/guru/' . $filename;
                     $success = 'Foto berhasil diupload.';
                 } else {
                     $error = 'Gagal menyimpan foto. Silakan coba lagi.';
@@ -122,8 +126,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Hapus foto
         if (isset($_POST['hapus_foto']) && $foto_path && (!isset($_FILES['foto']) || $_FILES['foto']['error'] === UPLOAD_ERR_NO_FILE)) {
-            if (file_exists(__DIR__ . '/../../' . $foto_path)) {
-                unlink(__DIR__ . '/../../' . $foto_path);
+            $base = realpath(__DIR__ . '/../../uploads/guru');
+            $old = realpath(__DIR__ . '/../../' . $foto_path);
+            if ($base && $old && strpos($old, $base) === 0 && is_file($old)) {
+                unlink($old);
             }
             $foto_path = null;
             $success = 'Foto berhasil dihapus.';

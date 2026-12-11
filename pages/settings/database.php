@@ -284,6 +284,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     '/\bmysql\.\w+/i',
                     '/\bsys\.\w+/i',
                     '/\bperformance_schema\b/i',
+                    '/\busers\b/i',
+                    '/\bguru\b/i',
+                    '/\bsiswa\b/i',
+                    '/\brapor\b/i',
+                    '/\babsensi\b/i',
                 ];
                 $isBlocked = false;
                 foreach ($blockedPatterns as $pattern) {

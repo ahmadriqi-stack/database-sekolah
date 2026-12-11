@@ -10,6 +10,14 @@ header('Content-Type: text/plain; charset=utf-8');
 require_once __DIR__ . '/../includes/auth.php';
 require_admin();
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo 'Method Not Allowed';
+    exit;
+}
+
+check_csrf();
+
 // Rate limit — 5 req / 60 detik
 if (!check_rate_limit('api_admin_maintenance', 5, 60)) {
     http_response_code(429);
