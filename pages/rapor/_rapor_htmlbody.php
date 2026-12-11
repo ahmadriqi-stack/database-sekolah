@@ -37,13 +37,10 @@
     <table class="tabel-rapor">
         <thead>
             <tr>
-                <th colspan="4" style="text-align: left; padding-left: 6px;">INTRAKURIKULER</th>
-            </tr>
-            <tr>
                 <th class="col-no">No</th>
                 <th class="col-mapel">Mata Pelajaran</th>
                 <th class="col-nilai">Nilai Akhir</th>
-                <th class="col-capaian" style="text-align: center;">Capaian Pembelajaran</th>
+                <th class="col-capaian">Capaian Pembelajaran</th>
             </tr>
         </thead>
         <tbody>
@@ -83,9 +80,6 @@
     </table>
 
     <!-- ═══ KOKURIKULER — deskripsi gabungan (pindah halaman) ═══ -->
-    <div class="footer-rapor">
-        01 | <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?> | <?= htmlspecialchars($siswa['nama_kelas']) ?> | <?= htmlspecialchars($nama_sekolah) ?>
-    </div>
     </div>
     <div class="page-break"></div>
     <div class="sec">KOKURIKULER</div>
