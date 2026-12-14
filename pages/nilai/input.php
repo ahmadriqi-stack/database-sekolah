@@ -2053,6 +2053,9 @@ async function saveAllAjax() {
             })
         });
 
+        let result = null;
+        try { result = await resp.json(); } catch (e) { result = null; }
+
         if (resp.status === 401 || (result && result.error === 'Unauthenticated')) {
             setSaveStatus('error', 'Sesi habis silakan login ulang.');
             showToast('✗ Sesi habis, silakan login ulang.', 'danger', 4000);
@@ -2060,7 +2063,11 @@ async function saveAllAjax() {
             return;
         }
 
-        const result = await resp.json();
+        if (!result) {
+            setSaveStatus('error', 'Gagal: respons server tidak valid (HTTP ' + resp.status + ')');
+            showToast('✗ Gagal menyimpan: respons server tidak valid.', 'danger', 4000);
+            return;
+        }
 
         if (result.success) {
             const capMsg = jumlahCapaian ? ' · ' + (result.saved_capaian ?? jumlahCapaian) + ' capaian' : '';
