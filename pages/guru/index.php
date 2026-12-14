@@ -44,194 +44,166 @@ $ta_aktif = $conn->query("SELECT nama, semester FROM tahun_ajaran WHERE is_aktif
 require_once __DIR__ . '/../../includes/header.php';
 
 $avatarColors = [
-    ['#10b981','#059669'], // green
-    ['#3b82f6','#2563eb'], // blue
-    ['#8b5cf6','#7c3aed'], // purple
-    ['#f59e0b','#d97706'], // amber
-    ['#ec4899','#db2777'], // pink
-    ['#ef4444','#dc2626'], // red
-    ['#06b6d4','#0891b2'], // cyan
-    ['#84cc16','#65a30d'], // lime
+    ['#059669','#047857'], // emerald (brand)
+    ['#0d9488','#0f766e'], // teal
+    ['#2563eb','#1d4ed8'], // blue
+    ['#475569','#334155'], // slate
 ];
 ?>
 
 <style>
 /* ═══════════════════════════════════════
-   PAGE: Data Guru — Glossy Glassmorphism
+   PAGE: Data Guru — Professional flat
    ═══════════════════════════════════════ */
+
+/* ── Background halaman (gradasi brand + pola titik halus) ── */
+body {
+    background-color: #e8f3ee;
+    background-image:
+        radial-gradient(ellipse 900px 420px at 85% -5%, rgba(5,150,105,0.16), transparent 60%),
+        radial-gradient(ellipse 700px 380px at 8% 0%, rgba(37,99,235,0.10), transparent 55%),
+        radial-gradient(rgba(15,23,42,0.055) 1px, transparent 1px),
+        linear-gradient(160deg, #f2f9f5 0%, #e9f2ec 45%, #e4edf4 100%);
+    background-size: auto, auto, 22px 22px, auto;
+    background-attachment: fixed;
+}
+[data-theme="dark"] body {
+    background-color: #0b1220;
+    background-image:
+        radial-gradient(ellipse 900px 420px at 85% -5%, rgba(5,150,105,0.22), transparent 60%),
+        radial-gradient(ellipse 700px 380px at 8% 0%, rgba(37,99,235,0.16), transparent 55%),
+        radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(160deg, #0f172a 0%, #0b1220 55%, #0d1526 100%);
+    background-size: auto, auto, 22px 22px, auto;
+}
 
 /* ── Hero ── */
 .guru-hero {
-    background: linear-gradient(135deg, rgba(6,78,59,0.6) 0%, rgba(4,120,87,0.55) 30%, rgba(16,185,129,0.5) 70%, rgba(52,211,153,0.45) 100%);
-    backdrop-filter: blur(24px) saturate(1.4);
-    -webkit-backdrop-filter: blur(24px) saturate(1.4);
-    border-radius: 24px; padding: 1.8rem 2.2rem; color: #fff;
-    position: relative; overflow: hidden; margin-bottom: 1.4rem;
-    box-shadow: 0 8px 32px rgba(16,185,129,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
-    border: 1px solid rgba(255,255,255,0.18);
+    background: #fff;
+    border-radius: 12px; padding: 1.15rem 1.4rem; color: #0f172a;
+    position: relative; margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.07);
+    border: 1px solid #dbe3ee; border-top: 3px solid #059669;
 }
-.guru-hero::before {
-    content: ''; position: absolute; top: -80px; right: -60px;
-    width: 260px; height: 260px;
-    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
-    border-radius: 50%;
-}
-.guru-hero::after {
-    content: ''; position: absolute; bottom: -60px; left: 15%;
-    width: 180px; height: 180px;
-    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
-    border-radius: 50%;
-}
-.guru-hero h4 { font-size: 1.25rem; font-weight: 800; margin-bottom: 0.15rem; position: relative; z-index: 1; letter-spacing: -0.3px; }
-.guru-hero p { font-size: 0.8rem; opacity: 0.85; margin-bottom: 0; position: relative; z-index: 1; }
+.guru-hero h4 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.15rem; letter-spacing: -0.2px; color: #0f172a; }
+.guru-hero h4 i { color: #059669; }
+.guru-hero p { font-size: 0.8rem; color: #64748b; margin-bottom: 0; }
 .guru-hero .hero-badge {
-    position: relative; z-index: 1;
-    background: rgba(255,255,255,0.15); padding: 0.35em 0.9em;
-    border-radius: 10px; font-size: 0.75rem; font-weight: 600;
-    backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2);
+    background: #f1f5f9; color: #334155; padding: 0.35em 0.8em;
+    border-radius: 8px; font-size: 0.72rem; font-weight: 600;
+    border: 1px solid #e2e8f0;
 }
 .guru-hero .hero-actions .btn {
-    border-radius: 12px; font-size: 0.75rem; font-weight: 600;
-    padding: 0.45rem 1rem; border: 1.5px solid rgba(255,255,255,0.35);
-    transition: all 0.25s ease; backdrop-filter: blur(6px);
-    background: rgba(255,255,255,0.1);
+    border-radius: 8px; font-size: 0.76rem; font-weight: 600;
+    padding: 0.42rem 0.85rem; transition: all 0.15s ease;
 }
-.guru-hero .hero-actions .btn:hover {
-    background: rgba(255,255,255,0.95); color: #064e3b; border-color: #fff;
-    transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+.guru-hero .hero-actions .btn-outline-secondary {
+    background: #fff; color: #334155; border: 1px solid #cbd5e1;
+}
+.guru-hero .hero-actions .btn-outline-secondary:hover {
+    background: #f8fafc; border-color: #94a3b8; color: #0f172a;
+}
+.guru-hero .hero-actions .btn-warning {
+    background: #059669; border-color: #059669; color: #fff;
+}
+.guru-hero .hero-actions .btn-warning:hover {
+    background: #047857; border-color: #047857; color: #fff;
 }
 
 /* ── Stat Cards ── */
-.guru-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.2rem; }
+.guru-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
 .guru-stat {
-    background: rgba(255,255,255,0.45); backdrop-filter: blur(20px) saturate(1.3);
-    -webkit-backdrop-filter: blur(20px) saturate(1.3);
-    border-radius: 18px; padding: 1.1rem 1.2rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.6);
-    border: 1px solid rgba(255,255,255,0.35);
-    display: flex; align-items: center; gap: 0.9rem;
-    transition: all 0.3s ease; position: relative; overflow: hidden;
+    background: #fff; border-radius: 12px; padding: 0.95rem 1.15rem;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.07);
+    border: 1px solid #dbe3ee;
+    display: flex; align-items: center; gap: 0.85rem;
 }
-.guru-stat::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
-}
-.guru-stat:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.6); }
 .guru-stat .stat-icon {
-    width: 48px; height: 48px; border-radius: 14px;
+    width: 44px; height: 44px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 1.2rem; flex-shrink: 0;
-    background: rgba(255,255,255,0.5); backdrop-filter: blur(8px);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    font-size: 1.1rem; flex-shrink: 0;
 }
-.guru-stat .stat-value { font-size: 1.6rem; font-weight: 800; line-height: 1; color: #0f172a; }
+.guru-stat .stat-value { font-size: 1.5rem; font-weight: 700; line-height: 1; color: #0f172a; }
 .guru-stat .stat-label { font-size: 0.68rem; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
 
 /* ── Toolbar ── */
 .guru-toolbar {
-    background: rgba(255,255,255,0.45); backdrop-filter: blur(20px) saturate(1.3);
-    -webkit-backdrop-filter: blur(20px) saturate(1.3);
-    border-radius: 18px; padding: 1rem 1.3rem;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.6);
-    border: 1px solid rgba(255,255,255,0.35);
-    margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+    background: #fff; border-radius: 12px; padding: 0.8rem 1.1rem;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.07);
+    border: 1px solid #dbe3ee;
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
 }
 .guru-toolbar .form-control {
-    border-radius: 12px; border: 1.5px solid rgba(226,232,240,0.8);
-    font-size: 0.8rem; padding: 0.5rem 0.9rem; background: rgba(248,250,252,0.8);
-    backdrop-filter: blur(8px); transition: all 0.2s ease;
+    border-radius: 8px; border: 1px solid #cbd5e1;
+    font-size: 0.82rem; padding: 0.5rem 0.9rem; background: #fff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .guru-toolbar .form-control:focus {
-    border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.15); background: #fff;
+    border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,0.15); background: #fff;
 }
-.guru-toolbar .btn { border-radius: 12px; font-size: 0.78rem; font-weight: 600; padding: 0.5rem 1rem; }
+.guru-toolbar .btn { border-radius: 8px; font-size: 0.8rem; font-weight: 600; padding: 0.5rem 1rem; }
 .guru-toolbar .toolbar-count {
     font-size: 0.75rem; color: #64748b; margin-left: auto;
-    background: rgba(241,245,249,0.8); padding: 0.3em 0.7em; border-radius: 8px; font-weight: 600;
-    border: 1px solid rgba(226,232,240,0.6);
+    background: #f8fafc; padding: 0.35em 0.7em; border-radius: 8px; font-weight: 600;
+    border: 1px solid #e2e8f0;
 }
 
 /* ── Table Card ── */
 .guru-table-wrap {
-    background: rgba(255,255,255,0.45); backdrop-filter: blur(20px) saturate(1.3);
-    -webkit-backdrop-filter: blur(20px) saturate(1.3);
-    border-radius: 18px; overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.6);
-    border: 1px solid rgba(255,255,255,0.35);
+    background: #fff; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.07);
+    border: 1px solid #dbe3ee;
 }
-.guru-table { width: 100%; font-size: 0.78rem; margin-bottom: 0; border-collapse: collapse; }
+.guru-table { width: 100%; min-width: 860px; font-size: 0.82rem; margin-bottom: 0; border-collapse: collapse; }
 .guru-table thead th {
     font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.5px; color: #64748b; background: rgba(248,250,252,0.8);
-    padding: 0.75rem 0.7rem; border-bottom: 2px solid rgba(226,232,240,0.8);
-    white-space: nowrap; position: sticky; top: 0; z-index: 2;
-    backdrop-filter: blur(8px);
+    letter-spacing: 0.4px; color: #475569; background: #f8fafc;
+    padding: 0.7rem 0.75rem; border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
 }
 .guru-table tbody td {
-    padding: 0.6rem 0.7rem; border-bottom: 1px solid rgba(241,245,249,0.8);
-    vertical-align: middle; transition: background 0.15s ease;
+    padding: 0.55rem 0.75rem; border-bottom: 1px solid #eef2f7;
+    vertical-align: middle;
 }
-.guru-table tbody tr:hover td { background: rgba(240,253,244,0.6); }
+.guru-table tbody tr:nth-child(even) td { background: #f8fafc; }
+.guru-table tbody tr:hover td { background: #ecfdf5; }
 .guru-table tbody tr:last-child td { border-bottom: none; }
 
 /* ── Avatar ── */
 .guru-avatar {
-    width: 36px; height: 36px; border-radius: 12px;
+    width: 34px; height: 34px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 0.75rem; font-weight: 700; color: #fff;
-    flex-shrink: 0; border: 2px solid rgba(255,255,255,0.6);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    transition: transform 0.2s ease;
+    font-size: 0.74rem; font-weight: 700; color: #fff;
+    flex-shrink: 0;
 }
-.guru-avatar:hover { transform: scale(1.12) rotate(-3deg); }
 .guru-avatar-img {
-    width: 36px; height: 36px; border-radius: 12px;
-    object-fit: cover; border: 2px solid rgba(226,232,240,0.8);
-    flex-shrink: 0; transition: all 0.2s ease;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    width: 34px; height: 34px; border-radius: 50%;
+    object-fit: cover; border: 1px solid #e2e8f0; flex-shrink: 0;
 }
-.guru-avatar-img:hover { border-color: #10b981; transform: scale(1.1); }
 
 /* ── Name link ── */
-.guru-nama { font-weight: 600; color: #0f172a; text-decoration: none; transition: color 0.2s ease; }
-.guru-nama:hover { color: #10b981; }
+.guru-nama { font-weight: 600; color: #0f172a; text-decoration: none; }
+.guru-nama:hover { color: #047857; text-decoration: underline; }
 
 /* ── Badges ── */
-.badge-l { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af; font-size: 0.68rem; font-weight: 600; padding: 0.25em 0.55em; border-radius: 6px; }
-.badge-p { background: linear-gradient(135deg, #fce7f3, #fbcfe8); color: #9d174d; font-size: 0.68rem; font-weight: 600; padding: 0.25em 0.55em; border-radius: 6px; }
-.badge-mapel { background: linear-gradient(135deg, #ecfdf5, #d1fae5); color: #065f46; font-size: 0.68rem; font-weight: 600; padding: 0.3em 0.6em; border-radius: 6px; border: 1px solid #a7f3d0; }
-.badge-aktif { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; font-size: 0.68rem; font-weight: 700; padding: 0.3em 0.6em; border-radius: 6px; }
-.badge-nonaktif { background: #f1f5f9; color: #64748b; font-size: 0.68rem; font-weight: 600; padding: 0.3em 0.6em; border-radius: 6px; }
-.badge-usia { background: #f8fafc; color: #475569; font-size: 0.68rem; font-weight: 600; padding: 0.25em 0.5em; border-radius: 5px; border: 1px solid #e2e8f0; }
+.badge-l { background: #eff6ff; color: #1e40af; font-size: 0.7rem; font-weight: 600; padding: 0.25em 0.55em; border-radius: 6px; border: 1px solid #bfdbfe; white-space: nowrap; }
+.badge-p { background: #fdf2f8; color: #9d174d; font-size: 0.7rem; font-weight: 600; padding: 0.25em 0.55em; border-radius: 6px; border: 1px solid #fbcfe8; white-space: nowrap; }
+.badge-mapel { background: #ecfdf5; color: #065f46; font-size: 0.72rem; font-weight: 600; padding: 0.28em 0.6em; border-radius: 6px; border: 1px solid #a7f3d0; white-space: nowrap; }
+.badge-aktif { background: #ecfdf5; color: #065f46; font-size: 0.7rem; font-weight: 700; padding: 0.28em 0.6em; border-radius: 6px; border: 1px solid #6ee7b7; white-space: nowrap; }
+.badge-nonaktif { background: #f1f5f9; color: #64748b; font-size: 0.7rem; font-weight: 600; padding: 0.28em 0.6em; border-radius: 6px; border: 1px solid #cbd5e1; white-space: nowrap; }
+.badge-usia { background: #fff; color: #475569; font-size: 0.7rem; font-weight: 600; padding: 0.25em 0.5em; border-radius: 5px; border: 1px solid #e2e8f0; white-space: nowrap; }
 
 /* ── Action btns ── */
 .guru-aksi { display: flex; gap: 4px; justify-content: center; }
 .guru-aksi .btn {
-    width: 32px; height: 32px; padding: 0; border-radius: 10px;
+    width: 30px; height: 30px; padding: 0; border-radius: 8px;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 0.72rem; border: 1.5px solid; transition: all 0.2s ease;
-    background: rgba(255,255,255,0.5); backdrop-filter: blur(4px);
+    font-size: 0.72rem;
 }
-.guru-aksi .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-
-/* ── Row stagger ── */
-.guru-table tbody tr { opacity: 0; animation: guruRowIn 0.35s ease forwards; }
-.guru-table tbody tr:nth-child(1) { animation-delay: 0.03s; }
-.guru-table tbody tr:nth-child(2) { animation-delay: 0.06s; }
-.guru-table tbody tr:nth-child(3) { animation-delay: 0.09s; }
-.guru-table tbody tr:nth-child(4) { animation-delay: 0.12s; }
-.guru-table tbody tr:nth-child(5) { animation-delay: 0.15s; }
-.guru-table tbody tr:nth-child(6) { animation-delay: 0.18s; }
-.guru-table tbody tr:nth-child(7) { animation-delay: 0.21s; }
-.guru-table tbody tr:nth-child(8) { animation-delay: 0.24s; }
-.guru-table tbody tr:nth-child(9) { animation-delay: 0.27s; }
-.guru-table tbody tr:nth-child(10) { animation-delay: 0.30s; }
-.guru-table tbody tr:nth-child(n+11) { animation-delay: 0.33s; }
-@keyframes guruRowIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
 
 /* ── Empty state ── */
-.guru-empty { padding: 3.5rem 1rem; text-align: center; }
-.guru-empty i { font-size: 3.5rem; color: #d1fae5; margin-bottom: 0.8rem; display: block; }
+.guru-empty { padding: 3rem 1rem; text-align: center; }
+.guru-empty i { font-size: 2.6rem; color: #cbd5e1; margin-bottom: 0.7rem; display: block; }
 .guru-empty p { color: #94a3b8; font-size: 0.88rem; margin-bottom: 0; }
 
 /* ── Disabled btn ── */
@@ -239,20 +211,34 @@ $avatarColors = [
 
 /* ── Responsive ── */
 @media (max-width: 991.98px) {
-    .guru-stats { grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-    .guru-hero { padding: 1.3rem 1.3rem; }
-    .guru-hero .hero-actions { width: 100%; }
-    .guru-hero .hero-actions .btn { flex: 1; }
+    .guru-table { min-width: 760px; }
 }
 @media (max-width: 767.98px) {
     .guru-stats { grid-template-columns: 1fr; }
+    .guru-hero { padding: 1rem 1.1rem; }
     .guru-hero h4 { font-size: 1.05rem; }
-    .guru-hero .d-flex { flex-direction: column; gap: 0.8rem; }
+    .guru-hero .d-flex { flex-direction: column; align-items: stretch !important; gap: 0.7rem; }
     .guru-hero .hero-actions { display: flex !important; flex-wrap: wrap; gap: 0.4rem; }
-    .guru-hero .hero-actions .btn { font-size: 0.7rem; padding: 0.4rem 0.7rem; }
-    .guru-table { font-size: 0.72rem; }
-    .guru-table thead th, .guru-table tbody td { padding: 0.45rem 0.5rem; }
+    .guru-hero .hero-actions .btn { flex: 1 1 auto; font-size: 0.72rem; padding: 0.4rem 0.6rem; }
 }
+
+/* ── Dark mode ── */
+[data-theme="dark"] .guru-hero,
+[data-theme="dark"] .guru-stat,
+[data-theme="dark"] .guru-toolbar,
+[data-theme="dark"] .guru-table-wrap { background: #1e293b; border-color: #334155; }
+[data-theme="dark"] .guru-hero h4 { color: #f1f5f9; }
+[data-theme="dark"] .guru-hero p { color: #94a3b8; }
+[data-theme="dark"] .guru-hero .hero-badge { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+[data-theme="dark"] .guru-hero .hero-actions .btn-outline-secondary { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+[data-theme="dark"] .guru-stat .stat-value { color: #f1f5f9; }
+[data-theme="dark"] .guru-toolbar .form-control { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+[data-theme="dark"] .guru-table thead th { background: #0f172a; color: #94a3b8; border-bottom-color: #334155; }
+[data-theme="dark"] .guru-table tbody td { border-bottom-color: #1e293b; color: #e2e8f0; }
+[data-theme="dark"] .guru-table tbody tr:nth-child(even) td { background: #16213a; }
+[data-theme="dark"] .guru-table tbody tr:hover td { background: #064e3b; }
+[data-theme="dark"] .guru-nama { color: #f1f5f9; }
+[data-theme="dark"] .guru-nama:hover { color: #6ee7b7; }
 </style>
 
 <!-- ═══ Hero ═══ -->
@@ -268,16 +254,16 @@ $avatarColors = [
             <?php endif; ?>
             <span class="hero-badge"><i class="bi bi-person-badge me-1"></i><?= $total_guru ?> Guru Terdaftar</span>
             <div class="hero-actions d-flex gap-2 flex-wrap">
-                <a href="<?= base_url('/index.php') ?>" class="btn btn-outline-light">
+                <a href="<?= base_url('/index.php') ?>" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left me-1"></i> Kembali
                 </a>
-                <a href="<?= base_url('/pages/guru/import.php') ?>" class="btn btn-outline-light">
+                <a href="<?= base_url('/pages/guru/import.php') ?>" class="btn btn-outline-secondary">
                     <i class="bi bi-upload me-1"></i> Import
                 </a>
-                <a href="<?= base_url('/pages/guru/cetak.php') ?>" class="btn btn-outline-light">
+                <a href="<?= base_url('/pages/guru/cetak.php') ?>" class="btn btn-outline-secondary">
                     <i class="bi bi-credit-card me-1"></i> Cetak Kartu
                 </a>
-                <a href="<?= base_url('/pages/guru/akun.php') ?>" class="btn btn-outline-light">
+                <a href="<?= base_url('/pages/guru/akun.php') ?>" class="btn btn-outline-secondary">
                     <i class="bi bi-key me-1"></i> Akun Login
                 </a>
                 <a href="<?= base_url('/pages/guru/tambah.php') ?>" class="btn btn-warning">
@@ -299,7 +285,7 @@ $avatarColors = [
 <!-- ═══ Stat Cards ═══ -->
 <div class="guru-stats">
     <div class="guru-stat">
-        <div class="stat-icon" style="background:#ecfdf5; color:#10b981;"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-icon" style="background:#eff6ff; color:#2563eb;"><i class="bi bi-people-fill"></i></div>
         <div>
             <div class="stat-value" id="statTotal">0</div>
             <div class="stat-label">Total Guru</div>
@@ -313,7 +299,7 @@ $avatarColors = [
         </div>
     </div>
     <div class="guru-stat">
-        <div class="stat-icon" style="background:#fef2f2; color:#ef4444;"><i class="bi bi-pause-circle-fill"></i></div>
+        <div class="stat-icon" style="background:#f1f5f9; color:#64748b;"><i class="bi bi-pause-circle-fill"></i></div>
         <div>
             <div class="stat-value" id="statNonaktif">0</div>
             <div class="stat-label">Nonaktif</div>
