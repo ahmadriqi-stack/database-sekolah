@@ -5,6 +5,11 @@
  * Di-include oleh ai.php setelah koneksi.php + helpers.php.
  */
 
+if (basename($_SERVER['SCRIPT_NAME'] ?? '') === basename(__FILE__)) {
+    http_response_code(403);
+    exit;
+}
+
 if (!function_exists('_chunkTranscript')) {
     function _chunkTranscript(string $text, int $maxWords = 1500): array {
         $words = preg_split('/\s+/', $text);

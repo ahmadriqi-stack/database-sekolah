@@ -5,6 +5,11 @@
  * Di-include oleh ai.php setelah koneksi.php + helpers.php.
  */
 
+if (basename($_SERVER['SCRIPT_NAME'] ?? '') === basename(__FILE__)) {
+    http_response_code(403);
+    exit;
+}
+
 if (!function_exists('_getSslOptions')) {
     function _getSslOptions() {
         return get_curl_ssl_options();

@@ -398,7 +398,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php
                     $loginLogo = '';
                     $loginName = 'S M P I T  S A L S A B I L A';
-                    $ls = (isset($conn) && $conn) ? ($conn->query("SELECT id, logo, nama_sekolah FROM sekolah LIMIT 1") ? $conn->query("SELECT id, logo, nama_sekolah FROM sekolah LIMIT 1")->fetch_assoc() : null) : null;
+                    $ls = null;
+                    if (isset($conn) && $conn) {
+                        $qs = $conn->query("SELECT id, logo, nama_sekolah FROM sekolah LIMIT 1");
+                        $ls = $qs ? $qs->fetch_assoc() : null;
+                    }
 
                     // Logo utama: LOGO.png (Amanah • Cerdas • Mandiri)
                     if (file_exists(__DIR__ . '/LOGO.png')) {

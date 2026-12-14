@@ -40,7 +40,7 @@ if (is_logged_in() && isset($conn) && $conn instanceof mysqli) {
                 $stmt->execute();
                 $row = $stmt->get_result()->fetch_assoc();
                 $stmt->close();
-                if ($row && ($row['status'] ?? '') !== 'aktif') {
+                if (!$row || ($row['status'] ?? '') !== 'aktif') {
                     $_SESSION = [];
                     session_destroy();
                     if (function_exists('is_api_request') && is_api_request()) {
