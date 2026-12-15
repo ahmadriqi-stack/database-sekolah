@@ -13,12 +13,29 @@ if ($conn->connect_error) {
 }
 
 // erapor_user intentionally has no ALTER. Retry with local root only if configured
-// in environment variables. Never brute-force credentials.
+// in environment variables or .env (MYSQL_ROOT_PASSWORD etc). Never brute-force credentials.
 $rootPasswords = [];
 foreach (['MYSQL_ROOT_PASSWORD', 'DB_ROOT_PASS', 'MYSQL_PASS'] as $key) {
     $value = getenv($key);
     if ($value !== false && $value !== '') {
         $rootPasswords[] = $value;
+    }
+}
+$envFile = dirname(__DIR__) . '/.env';
+if (is_file($envFile)) {
+    // Parse manual per baris — parse_ini_file gagal pada komentar '#' dengan '(' di .env ini.
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#' || $line[0] === ';') continue;
+        $eq = strpos($line, '=');
+        if ($eq === false) continue;
+        $key = trim(substr($line, 0, $eq));
+        $value = trim(substr($line, $eq + 1));
+        if (in_array($key, ['MYSQL_ROOT_PASSWORD', 'DB_ROOT_PASS', 'MYSQL_PASS'], true)
+            && !in_array($value, $rootPasswords, true)) {
+            // Nilai kosong di .env = root password kosong eksplisit (XAMPP lokal).
+            $rootPasswords[] = $value;
+        }
     }
 }
 foreach ($rootPasswords as $rootPassword) {
