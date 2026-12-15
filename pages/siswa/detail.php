@@ -141,9 +141,12 @@ require_once __DIR__ . '/../../includes/header.php';
                         <th class="text-muted">NISN</th>
                         <td>: <?= e($siswa['nisn'] ?? '-') ?></td>
                     </tr>
+                    <tr><th class="text-muted">NIPD</th><td>: <?= e($siswa['nipd'] ?? '-') ?></td></tr>
+                    <tr><th class="text-muted">NIK</th><td>: <?= e($siswa['nik'] ?? '-') ?></td></tr>
+                    <tr><th class="text-muted">Nomor KK</th><td>: <?= e($siswa['nomor_kk'] ?? '-') ?></td></tr>
                     <tr>
                         <th class="text-muted">Nama Lengkap</th>
-                        <td>: <strong><?= e($siswa['nama_lengkap']) ?></strong></td>
+                        <td>: <strong><?= e($siswa['nama_lengkap']) ?></strong><?php if (!empty($siswa['nama_panggilan'])): ?> (<?= e($siswa['nama_panggilan']) ?>)<?php endif; ?></td>
                     </tr>
                     <tr>
                         <th class="text-muted">Jenis Kelamin</th>
@@ -194,6 +197,10 @@ require_once __DIR__ . '/../../includes/header.php';
                         <th class="text-muted">No. HP Orang Tua</th>
                         <td>: <?= e($siswa['no_hp_ortu'] ?? '-') ?></td>
                     </tr>
+                    <tr><th class="text-muted">Ayah</th><td>: <?= e($siswa['nama_ayah'] ?? '-') ?><?= !empty($siswa['pekerjaan_ayah']) ? ' — ' . e($siswa['pekerjaan_ayah']) : '' ?></td></tr>
+                    <tr><th class="text-muted">Ibu</th><td>: <?= e($siswa['nama_ibu'] ?? '-') ?><?= !empty($siswa['pekerjaan_ibu']) ? ' — ' . e($siswa['pekerjaan_ibu']) : '' ?></td></tr>
+                    <tr><th class="text-muted">Wali</th><td>: <?= e($siswa['nama_wali'] ?? '-') ?><?= !empty($siswa['pekerjaan_wali']) ? ' — ' . e($siswa['pekerjaan_wali']) : '' ?></td></tr>
+                    <tr><th class="text-muted">Alamat Lengkap</th><td>: <?= e(implode(', ', array_filter([$siswa['alamat'] ?? '', !empty($siswa['rt']) ? 'RT '.$siswa['rt'] : '', !empty($siswa['rw']) ? 'RW '.$siswa['rw'] : '', $siswa['desa_kelurahan'] ?? '', $siswa['kecamatan'] ?? '', $siswa['kabupaten_kota'] ?? '', $siswa['provinsi'] ?? '', $siswa['kode_pos'] ?? '']))) ?></td></tr>
                 </table>
             </div>
         </div>

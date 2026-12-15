@@ -46,7 +46,7 @@
                 <th style="width:4%;">No</th>
                 <th style="width:30%;">Mata Pelajaran</th>
                 <th style="width:10%;">Nilai Akhir</th>
-                <th style="width:56%;">Capaian Pembelajaran</th>
+                <th style="width:56%;">Capaian Kompetensi</th>
             </tr>
         </thead>
         <tbody>

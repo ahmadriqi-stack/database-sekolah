@@ -99,6 +99,17 @@ function require_guru_or_admin() {
     require_role(['admin', 'guru']);
 }
 
+function require_read_or_write() {
+    require_role(['admin', 'guru', 'demo']);
+}
+
+// Akun demo hanya boleh GET. Blokir semua mutasi dari role demo.
+if (($_SESSION['user_role'] ?? '') === 'demo' && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+    http_response_code(403);
+    echo 'Akun demo hanya dapat melihat data. Perubahan tidak diizinkan.';
+    exit;
+}
+
 // Log page access — hanya sekali per page per session (hemat audit I/O)
 if (isset($_SESSION['user_id'])) {
     $page = basename($_SERVER['SCRIPT_NAME']);

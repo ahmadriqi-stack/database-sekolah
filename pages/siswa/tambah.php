@@ -23,8 +23,12 @@ if ($is_admin) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $nis = trim($_POST['nis'] ?? '');
+    $nipd = trim($_POST['nipd'] ?? '');
     $nisn = trim($_POST['nisn'] ?? '');
+    $nik = trim($_POST['nik'] ?? '');
+    $nomor_kk = trim($_POST['nomor_kk'] ?? '');
     $nama = trim($_POST['nama_lengkap'] ?? '');
+    $nama_panggilan = trim($_POST['nama_panggilan'] ?? '');
     $jk = $_POST['jenis_kelamin'] ?? '';
     $tempat_lahir = trim($_POST['tempat_lahir'] ?? '');
     $tanggal_lahir = $_POST['tanggal_lahir'] ?? '';
@@ -35,6 +39,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tanggal_diterima = trim($_POST['tanggal_diterima'] ?? '');
     $diterima_kelas = trim($_POST['diterima_kelas'] ?? '');
     $alamat = trim($_POST['alamat'] ?? '');
+    $rt = trim($_POST['rt'] ?? '');
+    $rw = trim($_POST['rw'] ?? '');
+    $desa_kelurahan = trim($_POST['desa_kelurahan'] ?? '');
+    $kecamatan = trim($_POST['kecamatan'] ?? '');
+    $kabupaten_kota = trim($_POST['kabupaten_kota'] ?? '');
+    $provinsi = trim($_POST['provinsi'] ?? '');
+    $kode_pos = trim($_POST['kode_pos'] ?? '');
     $alamat_ortu = trim($_POST['alamat_ortu'] ?? '');
     $no_hp = trim($_POST['no_hp'] ?? '');
     $nama_ortu = trim($_POST['nama_ortu'] ?? '');
@@ -42,19 +53,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nama_ibu = trim($_POST['nama_ibu'] ?? '');
     $pekerjaan_ayah = trim($_POST['pekerjaan_ayah'] ?? '');
     $pekerjaan_ibu = trim($_POST['pekerjaan_ibu'] ?? '');
+    $nik_ayah = trim($_POST['nik_ayah'] ?? '');
+    $nik_ibu = trim($_POST['nik_ibu'] ?? '');
+    $nama_wali = trim($_POST['nama_wali'] ?? '');
+    $nik_wali = trim($_POST['nik_wali'] ?? '');
+    $pekerjaan_wali = trim($_POST['pekerjaan_wali'] ?? '');
+    $no_hp_wali = trim($_POST['no_hp_wali'] ?? '');
     $no_hp_ortu = trim($_POST['no_hp_ortu'] ?? '');
     $rombel_id = intval($_POST['rombel_id'] ?? 0) ?: null;
     $status = $_POST['status'] ?? 'aktif';
 
     // Validasi input
     $nis = mb_substr(preg_replace('/[^0-9a-zA-Z]/', '', $nis), 0, 30);
+    $nipd = mb_substr(preg_replace('/[^0-9a-zA-Z]/', '', $nipd), 0, 30);
     $nisn = mb_substr(preg_replace('/[^0-9]/', '', $nisn), 0, 30);
+    $nik = mb_substr(preg_replace('/[^0-9]/', '', $nik), 0, 20);
+    $nomor_kk = mb_substr(preg_replace('/[^0-9]/', '', $nomor_kk), 0, 20);
     $nama = mb_substr($nama, 0, 100);
+    $nama_panggilan = mb_substr($nama_panggilan, 0, 100);
     $tempat_lahir = mb_substr($tempat_lahir, 0, 50);
     $status_keluarga = mb_substr($status_keluarga, 0, 30);
     $sekolah_asal = mb_substr($sekolah_asal, 0, 150);
     $diterima_kelas = mb_substr($diterima_kelas, 0, 30);
     $alamat = mb_substr($alamat, 0, 255);
+    $rt = mb_substr($rt, 0, 5);
+    $rw = mb_substr($rw, 0, 5);
+    $desa_kelurahan = mb_substr($desa_kelurahan, 0, 100);
+    $kecamatan = mb_substr($kecamatan, 0, 100);
+    $kabupaten_kota = mb_substr($kabupaten_kota, 0, 100);
+    $provinsi = mb_substr($provinsi, 0, 100);
+    $kode_pos = mb_substr(preg_replace('/[^0-9]/', '', $kode_pos), 0, 10);
     $alamat_ortu = mb_substr($alamat_ortu, 0, 500);
     $no_hp = mb_substr(preg_replace('/[^0-9+\\-\\s]/', '', $no_hp), 0, 20);
     $nama_ortu = mb_substr($nama_ortu, 0, 100);
@@ -69,18 +97,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!$is_admin && !is_wali_kelas($conn, $rombel_id)) {
         $error = 'Akses ditolak — Anda bukan wali kelas rombel ini.';
     } else {
-        $stmt = $conn->prepare("INSERT INTO siswa (nis, nisn, nama_lengkap, jenis_kelamin, tempat_lahir, tanggal_lahir, agama, status_keluarga, anak_ke, sekolah_asal, tanggal_diterima, diterima_kelas, alamat, alamat_ortu, no_hp, nama_ortu, nama_ayah, nama_ibu, pekerjaan_ayah, pekerjaan_ibu, no_hp_ortu, rombel_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("ssssssssisssssssssssssi", $nis, $nisn, $nama, $jk, $tempat_lahir, $tanggal_lahir, $agama, $status_keluarga, $anak_ke, $sekolah_asal, $tanggal_diterima, $diterima_kelas, $alamat, $alamat_ortu, $no_hp, $nama_ortu, $nama_ayah, $nama_ibu, $pekerjaan_ayah, $pekerjaan_ibu, $no_hp_ortu, $rombel_id, $status);
-
-        if ($stmt->execute()) {
-            wa_notify('TAMBAH_SISWA', "Siswa '$nama' ditambahkan ke rombel $rombel_id");
-            set_flash('success', 'Data siswa berhasil ditambahkan!');
-            redirect(base_url('/pages/siswa/index.php'));
-        } else {
-            error_log("Gagal menyimpan data siswa: " . $conn->error);
+        $stmt = $conn->prepare("INSERT INTO siswa (nis, nipd, nisn, nik, nomor_kk, nama_lengkap, nama_panggilan, jenis_kelamin, tempat_lahir, tanggal_lahir, agama, status_keluarga, anak_ke, sekolah_asal, tanggal_diterima, diterima_kelas, alamat, rt, rw, desa_kelurahan, kecamatan, kabupaten_kota, provinsi, kode_pos, alamat_ortu, no_hp, nama_ortu, nama_ayah, nik_ayah, nama_ibu, nik_ibu, pekerjaan_ayah, pekerjaan_ibu, nama_wali, nik_wali, pekerjaan_wali, no_hp_wali, no_hp_ortu, rombel_id, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        if (!$stmt) {
+            error_log("Gagal prepare INSERT siswa: " . $conn->error);
             $error = 'Gagal menyimpan data. Silakan coba lagi.';
+        } else {
+            $stmt->bind_param("ssssssssssssisssssssssssssssssssssssssis", $nis, $nipd, $nisn, $nik, $nomor_kk, $nama, $nama_panggilan, $jk, $tempat_lahir, $tanggal_lahir, $agama, $status_keluarga, $anak_ke, $sekolah_asal, $tanggal_diterima, $diterima_kelas, $alamat, $rt, $rw, $desa_kelurahan, $kecamatan, $kabupaten_kota, $provinsi, $kode_pos, $alamat_ortu, $no_hp, $nama_ortu, $nama_ayah, $nik_ayah, $nama_ibu, $nik_ibu, $pekerjaan_ayah, $pekerjaan_ibu, $nama_wali, $nik_wali, $pekerjaan_wali, $no_hp_wali, $no_hp_ortu, $rombel_id, $status);
+
+            if ($stmt->execute()) {
+                wa_notify('TAMBAH_SISWA', "Siswa '$nama' ditambahkan ke rombel $rombel_id");
+                set_flash('success', 'Data siswa berhasil ditambahkan!');
+                redirect(base_url('/pages/siswa/index.php'));
+            } else {
+                error_log("Gagal menyimpan data siswa: " . $conn->error);
+                $error = 'Gagal menyimpan data. Silakan coba lagi.';
+            }
+            $stmt->close();
         }
-        $stmt->close();
     }
 }
 
@@ -126,6 +159,10 @@ require_once __DIR__ . '/../../includes/header.php';
                     <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
                     <input type="text" name="nama_lengkap" class="form-control" maxlength="100" required value="<?= e($_POST['nama_lengkap'] ?? '') ?>">
                 </div>
+                <div class="col-md-4"><label class="form-label">Nama Panggilan</label><input name="nama_panggilan" class="form-control" value="<?= e($_POST['nama_panggilan'] ?? '') ?>"></div>
+                <div class="col-md-3"><label class="form-label">NIPD</label><input name="nipd" class="form-control" value="<?= e($_POST['nipd'] ?? '') ?>"></div>
+                <div class="col-md-3"><label class="form-label">NIK</label><input name="nik" class="form-control" value="<?= e($_POST['nik'] ?? '') ?>"></div>
+                <div class="col-md-3"><label class="form-label">Nomor KK</label><input name="nomor_kk" class="form-control" value="<?= e($_POST['nomor_kk'] ?? '') ?>"></div>
 
                 <div class="col-md-3">
                     <label class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
@@ -180,16 +217,30 @@ require_once __DIR__ . '/../../includes/header.php';
                     <label class="form-label">No. HP Siswa</label>
                     <input type="text" name="no_hp" class="form-control" maxlength="20" value="<?= e($_POST['no_hp'] ?? '') ?>">
                 </div>
+                <div class="col-md-2"><label class="form-label">RT</label><input name="rt" class="form-control" value="<?= e($_POST['rt'] ?? '') ?>"></div>
+                <div class="col-md-2"><label class="form-label">RW</label><input name="rw" class="form-control" value="<?= e($_POST['rw'] ?? '') ?>"></div>
+                <div class="col-md-4"><label class="form-label">Desa/Kelurahan</label><input name="desa_kelurahan" class="form-control" value="<?= e($_POST['desa_kelurahan'] ?? '') ?>"></div>
+                <div class="col-md-4"><label class="form-label">Kecamatan</label><input name="kecamatan" class="form-control" value="<?= e($_POST['kecamatan'] ?? '') ?>"></div>
+                <div class="col-md-4"><label class="form-label">Kabupaten/Kota</label><input name="kabupaten_kota" class="form-control" value="<?= e($_POST['kabupaten_kota'] ?? '') ?>"></div>
+                <div class="col-md-4"><label class="form-label">Provinsi</label><input name="provinsi" class="form-control" value="<?= e($_POST['provinsi'] ?? '') ?>"></div>
+                <div class="col-md-2"><label class="form-label">Kode Pos</label><input name="kode_pos" class="form-control" value="<?= e($_POST['kode_pos'] ?? '') ?>"></div>
                 <div class="col-12"><label class="form-label">Alamat Orang Tua</label><textarea name="alamat_ortu" class="form-control" rows="2"><?= e($_POST['alamat_ortu'] ?? '') ?></textarea></div>
                 <div class="col-md-4"><label class="form-label">Nama Orang Tua (lama)</label><input type="text" name="nama_ortu" class="form-control" maxlength="100" value="<?= e($_POST['nama_ortu'] ?? '') ?>"></div>
                 <div class="col-md-4"><label class="form-label">Nama Ayah</label><input type="text" name="nama_ayah" class="form-control" maxlength="100" value="<?= e($_POST['nama_ayah'] ?? '') ?>"></div>
                 <div class="col-md-4"><label class="form-label">Nama Ibu</label><input type="text" name="nama_ibu" class="form-control" maxlength="100" value="<?= e($_POST['nama_ibu'] ?? '') ?>"></div>
+                <div class="col-md-4"><label class="form-label">NIK Ayah</label><input name="nik_ayah" class="form-control" value="<?= e($_POST['nik_ayah'] ?? '') ?>"></div>
+                <div class="col-md-4"><label class="form-label">NIK Ibu</label><input name="nik_ibu" class="form-control" value="<?= e($_POST['nik_ibu'] ?? '') ?>"></div>
                 <div class="col-md-4"><label class="form-label">Pekerjaan Ayah</label><input type="text" name="pekerjaan_ayah" class="form-control" maxlength="100" value="<?= e($_POST['pekerjaan_ayah'] ?? '') ?>"></div>
                 <div class="col-md-4"><label class="form-label">Pekerjaan Ibu</label><input type="text" name="pekerjaan_ibu" class="form-control" maxlength="100" value="<?= e($_POST['pekerjaan_ibu'] ?? '') ?>"></div>
                 <div class="col-md-4">
                     <label class="form-label">No. HP Orang Tua</label>
                     <input type="text" name="no_hp_ortu" class="form-control" maxlength="20" value="<?= e($_POST['no_hp_ortu'] ?? '') ?>">
                 </div>
+                <div class="col-12 mt-3"><h6 class="fw-bold text-primary">Data Wali</h6><hr></div>
+                <div class="col-md-4"><label class="form-label">Nama Wali</label><input name="nama_wali" class="form-control" value="<?= e($_POST['nama_wali'] ?? '') ?>"></div>
+                <div class="col-md-4"><label class="form-label">NIK Wali</label><input name="nik_wali" class="form-control" value="<?= e($_POST['nik_wali'] ?? '') ?>"></div>
+                <div class="col-md-4"><label class="form-label">Pekerjaan Wali</label><input name="pekerjaan_wali" class="form-control" value="<?= e($_POST['pekerjaan_wali'] ?? '') ?>"></div>
+                <div class="col-md-4"><label class="form-label">No. HP Wali</label><input name="no_hp_wali" class="form-control" value="<?= e($_POST['no_hp_wali'] ?? '') ?>"></div>
 
                 <!-- Kelas & Status -->
                 <div class="col-12 mt-4">

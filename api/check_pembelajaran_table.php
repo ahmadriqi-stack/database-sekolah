@@ -63,6 +63,6 @@ try {
     echo json_encode($result, JSON_PRETTY_PRINT);
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    echo json_encode(['success' => false, 'error' => 'Terjadi kesalahan. Silakan coba lagi.']);
 }
 ?>

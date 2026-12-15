@@ -55,7 +55,7 @@ if ($action === 'save_provider') {
     $stmt = $conn->prepare("INSERT INTO settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
     if (!$stmt) {
         http_response_code(500);
-        echo json_encode(['success' => false, 'error' => 'Prepare gagal: ' . $conn->error]);
+        echo json_encode(['success' => false, 'error' => 'Gagal menyimpan pengaturan. Silakan coba lagi.']);
         exit();
     }
     $key = 'ai_provider';

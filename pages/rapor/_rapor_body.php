@@ -70,7 +70,7 @@ foreach ($all_mapel as $m) {
     ];
 }
 
-// ─── Capaian Pembelajaran ───
+// ─── Capaian Kompetensi ───
 $capaian_map = [];
 $ta_id_capaian = $ta_aktif['id'] ?? 0;
 $siswa_id = $siswa['id'];
@@ -89,7 +89,7 @@ if ($rombel_id && $ta_id_capaian) {
         }
         $stmt_cp = $conn->prepare(
             "SELECT siswa_id, jabatan_id, capaian_text{$extra}
-             FROM capaian_pembelajaran
+             FROM capaian_kompetensi
              WHERE rombel_id=? AND tahun_ajaran_id=?
                AND (siswa_id=? OR siswa_id IS NULL)"
         );
@@ -106,7 +106,7 @@ if ($rombel_id && $ta_id_capaian) {
         }
         $stmt_cp = $conn->prepare(
             "SELECT NULL AS siswa_id, jabatan_id, capaian_text{$extra2}
-             FROM capaian_pembelajaran
+             FROM capaian_kompetensi
              WHERE rombel_id=? AND tahun_ajaran_id=?"
         );
         if ($stmt_cp) $stmt_cp->bind_param("ii", $rombel_id, $ta_id_capaian);

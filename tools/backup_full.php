@@ -194,16 +194,8 @@ if (class_exists('ZipArchive')) {
     bak_log('ZipArchive tidak tersedia — lewati zip file');
 }
 
-// Salin .env + app_key secara lokal (bukan lewat web; folder _private sudah diblokir utama + backup)
-$sensTargets = ['.env', 'config/app_key.php', 'tmp/app_key.txt'];
-foreach ($sensTargets as $s) {
-    $src = $root . '/' . $s;
-    if (!is_file($src)) continue;
-    $dst = $backupDir . '/secrets-' . $stamp . '-' . str_replace('/', '_', $s);
-    if (@copy($src, $dst)) {
-        bak_log('Secret copy: ' . basename($dst));
-    }
-}
+// .env + app_key disimpan di luar webroot via tools/backup_offsite.php (CLI).
+// Jangan pernah menyalin plaintext secret ke _private/backup (webroot).
 
 // ─── 3) MANIFEST ────────────────────────────────────────────────
 $mf = "e-Rapor Full Backup\n";

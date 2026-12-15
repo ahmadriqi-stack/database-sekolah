@@ -289,6 +289,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     '/\bsiswa\b/i',
                     '/\brapor\b/i',
                     '/\babsensi\b/i',
+                    // P1 hardening: single statement only, no comments, no user vars, no stacked queries
+                    '/;/',
+                    '/--/',
+                    '/#/',
+                    '/\/\*/',
+                    '/@/',
                 ];
                 $isBlocked = false;
                 foreach ($blockedPatterns as $pattern) {

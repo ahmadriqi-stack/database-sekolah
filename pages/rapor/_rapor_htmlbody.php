@@ -40,7 +40,7 @@
                 <th class="col-no">No</th>
                 <th class="col-mapel">Mata Pelajaran</th>
                 <th class="col-nilai">Nilai Akhir</th>
-                <th class="col-capaian">Capaian Pembelajaran</th>
+                <th class="col-capaian">Capaian Kompetensi</th>
             </tr>
         </thead>
         <tbody>
@@ -79,9 +79,7 @@
         </tbody>
     </table>
 
-    <!-- ═══ KOKURIKULER — deskripsi gabungan (pindah halaman) ═══ -->
-    </div>
-    <div class="page-break"></div>
+    <!-- ═══ KOKURIKULER — digabung di halaman Intrakurikuler ═══ -->
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
 

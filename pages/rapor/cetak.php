@@ -12,6 +12,7 @@ if (!is_array($ta_aktif)) $ta_aktif = [];
 $siswa_id = intval($_GET['id'] ?? 0);
 if (!$siswa_id) redirect(base_url('/pages/rapor/index.php'));
 
+$siswa = null;
 $stmt_s = $conn->prepare("SELECT s.*, r.nama_kelas, r.tingkat FROM siswa s JOIN rombel r ON s.rombel_id=r.id WHERE s.id=?");
 if ($stmt_s) {
     $stmt_s->bind_param("i", $siswa_id);
@@ -20,6 +21,12 @@ if ($stmt_s) {
     $stmt_s->close();
 }
 if (!$siswa) { set_flash('danger', 'Siswa tidak ditemukan!'); redirect(base_url('/pages/rapor/index.php')); }
+
+// Scope: admin atau wali kelas rombel siswa (guru non-wali tidak boleh cetak rapor lain)
+if (get_user_role() !== 'admin' && !is_wali_kelas($conn, intval($siswa['rombel_id'] ?? 0))) {
+    set_flash('danger', 'Akses ditolak — Anda bukan wali kelas rombel siswa ini.');
+    redirect(base_url('/pages/rapor/index.php'));
+}
 
 require __DIR__ . '/_rapor_data.php';
 
@@ -31,10 +38,22 @@ ob_start();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RAPOR PSAT KURMER 7B — <?= htmlspecialchars(strtoupper($siswa['nama_lengkap'])) ?></title>
     <style>
-        @page { size: 215mm 330mm; margin: 10mm 12mm 12mm 12mm; }
+        @page {
+            size: 210mm 330mm;
+            margin: 3mm 15mm 12mm 15mm; /* Atas dinaikkan ke 3mm */
+        }
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        /* Hilangkan jarak atas bawaan pada tag judul rapor */
+        h1, h2, h3, .judul-rapor {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }
         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         html { height: 100%; }
-body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.25; color: #111; background: #fff; margin: 0; padding: 0; height: 100%; }
+body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.25; color: #111; background: #fff; height: 100%; }
         .container { width: 100%; margin: 0 auto; min-height: 100%; }
 
         /* Kontainer halaman pertama — footer terkunci di bawah F4 */
@@ -54,7 +73,7 @@ body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.25; color
         .no-print { margin-bottom: 10px; text-align: right; }
         .btn-print { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; border: none; padding: 8px 18px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
         .btn-back { background: #6b7280; color: #fff; border: none; padding: 8px 18px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; }
-        .header { text-align: center; margin-top: -2mm; margin-bottom: 12px; padding-bottom: 0; }
+        .header, .header-rapor { text-align: center; margin-top: -5px !important; padding-top: 0 !important; margin-bottom: 10px; padding-bottom: 0; }
         .header-title, .header-school { font-family: "Arial Narrow", Arial, sans-serif; font-size: 16pt; font-weight: 800; text-transform: uppercase; letter-spacing: .2px; margin: 0; line-height: 1.25; }
         .id-table { width: 100%; margin-bottom: 8px; border-collapse: collapse; table-layout: fixed; font-size: 10pt; font-weight: 700; }
         .id-table td { padding: 2px 3px; vertical-align: top; font-size: 10pt; text-align: justify; }
@@ -117,7 +136,7 @@ $canvas = $dompdf->getCanvas();
 $canvas->page_script(function ($pageNumber, ...$args) use ($siswa, $nama_sekolah) {
     $canvas = $args[1];
     $fontMetrics = $args[2];
-    $font = $fontMetrics->getFont('Arial', 'normal');
+    $font = $fontMetrics->getFont('Arial Narrow', 'normal');
     $label = str_pad((string)$pageNumber, 2, '0', STR_PAD_LEFT) . '|' . strtoupper($siswa['nama_lengkap']) . ' | ' . $siswa['nama_kelas'] . ' | ' . $nama_sekolah;
     $canvas->line(42.52, 914.17, 552.76, 914.17, [0, 0, 0], 0.5);
     $canvas->text(42.52, 918.5, $label, $font, 8);

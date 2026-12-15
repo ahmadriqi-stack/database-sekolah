@@ -81,7 +81,7 @@ $br = $conn->query("SELECT MONTH(tanggal_surat) as bln, COUNT(*) as jml,
     SUM(CASE WHEN jenis='masuk' THEN 1 ELSE 0 END) as jml_masuk,
     SUM(CASE WHEN jenis='keluar' THEN 1 ELSE 0 END) as jml_keluar,
     SUM(CASE WHEN status='selesai' THEN 1 ELSE 0 END) as jml_selesai
-    FROM surat WHERE YEAR(tanggal_surat)=$tahun_ref GROUP BY MONTH(tanggal_surat) ORDER BY bln");
+    FROM surat WHERE YEAR(tanggal_surat)=" . (int)$tahun_ref . " GROUP BY MONTH(tanggal_surat) ORDER BY bln");
 while ($r = $br->fetch_assoc()) {
     $bulan_rekap[$r['bln']] = $r;
 }

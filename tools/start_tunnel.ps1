@@ -51,7 +51,7 @@ try {
 }
 
 # Start cloudflared tunnel
-$argList = @("tunnel", "--url", "http://localhost:8888")
+$argList = @("tunnel", "--url", "http://localhost:8888/siswa")
 $process = Start-Process -FilePath $cloudflared -ArgumentList $argList -WindowStyle Hidden -PassThru -RedirectStandardError "$env:TEMP\cf_err.txt" -RedirectStandardOutput "$env:TEMP\cf_out.txt"
 
 # Wait for URL to appear
