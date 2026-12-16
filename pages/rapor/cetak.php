@@ -41,7 +41,7 @@ ob_start();
   <style>
     @page {
       size: 210mm 330mm; /* F4/Folio portrait */
-      margin: 10mm 13mm 11mm 13mm;
+      margin: 10mm 3mm 11mm 3mm;
     }
 
     * {
@@ -61,28 +61,20 @@ ob_start();
 
     .no-print {
       position: fixed;
-      top: 14px;
+      top: 1px;
       right: 16px;
       z-index: 999;
     }
 
-    .btn-print {
-      background: #1f2937;
-      color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-    }
-
-    /* Container Halaman A4 */
+    /* Container Halaman F4/Folio Potret */
     .page {
-      padding: 10mm 13mm 11mm 13mm;
+      padding: 10mm 5mm 11mm 5mm;
       background: #fff;
       box-shadow: 0 0 10px rgba(0, 0, 0, 0.12);
+    }
+    .page:not(:first-child) {
+      page-break-before: always;
+      break-before: page;
     }
 
     @media print {
@@ -101,7 +93,7 @@ ob_start();
     /* Header Judul */
     .header-title {
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 1px;
     }
 
     .header-title h1 {
@@ -121,7 +113,7 @@ ob_start();
     .identitas-grid {
       display: table;
       width: 100%;
-      margin-bottom: 14px;
+      margin-bottom: 1px;
       font-size: 9pt;
     }
 
@@ -174,7 +166,7 @@ ob_start();
     table.rapor-table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 8px;
+      margin-bottom: 50px;
       page-break-inside: avoid;
     }
 
