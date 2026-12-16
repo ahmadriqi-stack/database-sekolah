@@ -82,7 +82,8 @@ if ($rombel_id && $ta_id_capaian) {
             "SELECT siswa_id, jabatan_id, capaian_text{$extra}
              FROM capaian_pembelajaran
              WHERE rombel_id=? AND tahun_ajaran_id=?
-               AND (siswa_id=? OR siswa_id IS NULL)"
+               AND (siswa_id=? OR siswa_id IS NULL)
+             ORDER BY jabatan_id ASC, siswa_id DESC"
         );
         if ($stmt_cp) $stmt_cp->bind_param("iii", $rombel_id, $ta_id_capaian, $siswa_id);
     }
@@ -98,7 +99,8 @@ if ($rombel_id && $ta_id_capaian) {
         $stmt_cp = $conn->prepare(
             "SELECT NULL AS siswa_id, jabatan_id, capaian_text{$extra2}
              FROM capaian_pembelajaran
-             WHERE rombel_id=? AND tahun_ajaran_id=?"
+             WHERE rombel_id=? AND tahun_ajaran_id=?
+             ORDER BY jabatan_id ASC, siswa_id DESC"
         );
         if ($stmt_cp) $stmt_cp->bind_param("ii", $rombel_id, $ta_id_capaian);
     }

@@ -79,7 +79,7 @@
         </tbody>
     </table>
 
-    <!-- ═══ KOKURIKULER — digabung di halaman Intrakurikuler ═══ -->
+    <!-- ═══ KOKURIKULER ═══ -->
     <div class="sec">KOKURIKULER</div>
     <div class="box" style="min-height:50px;"><?= nl2br(htmlspecialchars($kokurikuler)) ?></div>
 
