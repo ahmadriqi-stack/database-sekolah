@@ -2175,7 +2175,7 @@ function startAutoSave() {
             saveAllAjax();
             hasUnsavedChanges = false;
         }
-    }, 30000); // 30 detik
+    }, 10000); // 10 detik
 }
 
 // ─── Init ───
