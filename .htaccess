@@ -86,7 +86,6 @@ Options -Indexes
 
 # Disable server signature
 ServerSignature Off
-ServerTokens Prod
 
 # ══════════════════════════════════════════════════════════
 # High Concurrency & Speed Optimization
