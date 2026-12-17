@@ -64,17 +64,15 @@ if (!$ta_row || intval($ta_row['is_aktif']) !== 1) {
     exit;
 }
 
-// Guru mapel boleh menyimpan nilai mata pelajaran; data rapor tetap wali/admin.
+// Guru mapel boleh menyimpan nilai dan capaian untuk rombel yang diakses.
 $is_admin = (get_user_role() === 'admin');
 if (!$is_admin && get_user_role() !== 'guru') {
     http_response_code(403);
     echo json_encode(['success' => false, 'error' => 'Akses ditolak']);
     exit;
 }
-$can_edit_rapor = $is_admin || is_wali_kelas($conn, $rombel_id);
-if (!$can_edit_rapor) {
-    $capaian_data = [];
-}
+// Izinkan semua guru (wali atau mapel) menyimpan capaian pada rombel ini.
+$capaian_data = $capaian_data; // no-op, keep guru mapel capaian
 
 // Guru mapel boleh menyimpan nilai untuk semua jabatan di semua rombel
 // (batasan guru_jabatan dihapus agar setiap guru bisa input/save bebas).
