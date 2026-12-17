@@ -297,10 +297,12 @@ ob_start();
     .ttd-name {
       font-weight: bold;
       text-decoration: underline;
+      white-space: nowrap;
     }
 
     .ttd-nik {
       font-weight: bold;
+      white-space: nowrap;
     }
 
     .text-center {
