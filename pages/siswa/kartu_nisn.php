@@ -5,6 +5,25 @@ require_guru_or_admin();
 
 $nisn = $_GET['nisn'] ?? '';
 $siswa = null;
+$is_admin = get_user_role() === 'admin';
+$allowed_rombels = [];
+
+if (!$is_admin) {
+    $guru_id = get_current_guru_id();
+    if ($guru_id <= 0) {
+        set_flash('danger', 'Data guru tidak ditemukan.');
+        redirect(base_url('/pages/siswa/index.php'));
+        exit;
+    }
+    $stmt = $conn->prepare("SELECT id FROM rombel WHERE wali_kelas_id=?");
+    $stmt->bind_param('i', $guru_id);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    while ($r = $res->fetch_assoc()) {
+        $allowed_rombels[] = intval($r['id']);
+    }
+    $stmt->close();
+}
 
 if ($nisn) {
     $stmt = $conn->prepare("SELECT s.*, r.nama_kelas FROM siswa s LEFT JOIN rombel r ON s.rombel_id=r.id WHERE s.nisn=? LIMIT 1");
@@ -12,6 +31,13 @@ if ($nisn) {
     $stmt->execute();
     $siswa = $stmt->get_result()->fetch_assoc();
     $stmt->close();
+
+    if ($siswa && !$is_admin && !in_array(intval($siswa['rombel_id'] ?? 0), $allowed_rombels, true)) {
+        set_flash('danger', 'Anda tidak diizinkan melihat data siswa rombel tersebut.');
+        $siswa = null;
+        redirect(base_url('/pages/siswa/index.php'));
+        exit;
+    }
 }
 
 $sekolah = $conn->query("SELECT * FROM sekolah LIMIT 1")->fetch_assoc();

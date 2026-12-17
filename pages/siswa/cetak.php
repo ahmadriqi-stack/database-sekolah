@@ -4,13 +4,34 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_guru_or_admin();
 
 $id = intval($_GET['id'] ?? 0);
-$kelas = 0; // default, will be overridden in else branch
+$kelas = intval($_GET['kelas'] ?? 0);
+$is_admin = get_user_role() === 'admin';
+
+// Kumpulkan rombel yang diampu guru sebagai wali kelas.
+$allowed_rombels = [];
+if (!$is_admin) {
+    $guru_id = get_current_guru_id();
+    if ($guru_id <= 0) {
+        set_flash('danger', 'Data guru tidak ditemukan.');
+        redirect(base_url('/pages/siswa/index.php'));
+        exit;
+    }
+    $stmt = $conn->prepare("SELECT id FROM rombel WHERE wali_kelas_id=?");
+    $stmt->bind_param('i', $guru_id);
+    $stmt->execute();
+    $res = $stmt->get_result();
+    while ($r = $res->fetch_assoc()) {
+        $allowed_rombels[] = intval($r['id']);
+    }
+    $stmt->close();
+}
 
 // Ambil data sekolah
 $sekolah = $conn->query("SELECT * FROM sekolah LIMIT 1")->fetch_assoc();
 
+$siswa_list = [];
 if ($id) {
-    // Cetak satu siswa
+    // Cetak satu siswa — wali hanya boleh rombel yang diampunya.
     $stmt_s = $conn->prepare("SELECT s.*, r.nama_kelas FROM siswa s LEFT JOIN rombel r ON s.rombel_id=r.id WHERE s.id=?");
     $stmt_s->bind_param("i", $id);
     $stmt_s->execute();
@@ -20,11 +41,27 @@ if ($id) {
         set_flash('danger', 'Data siswa tidak ditemukan!');
         redirect(base_url('/pages/siswa/index.php'));
     }
+    if (!$is_admin && !in_array(intval($siswa['rombel_id'] ?? 0), $allowed_rombels, true)) {
+        set_flash('danger', 'Anda tidak diizinkan mencetak kartu siswa rombel tersebut.');
+        redirect(base_url('/pages/siswa/index.php'));
+    }
     $siswa_list = [$siswa];
 } else {
-    // Cetak semua siswa aktif (atau berdasarkan filter)
-    $kelas = intval($_GET['kelas'] ?? 0);
-    // (kelas already declared above)
+    // Cetak semua siswa aktif (atau berdasarkan filter rombel yang diampu)
+    if (!$is_admin && empty($allowed_rombels)) {
+        set_flash('danger', 'Anda tidak diampu rombel manapun.');
+        redirect(base_url('/pages/siswa/index.php'));
+    }
+
+    if ($kelas) {
+        if (!$is_admin && !in_array($kelas, $allowed_rombels, true)) {
+            set_flash('danger', 'Anda tidak diizinkan mencetak rombel tersebut.');
+            redirect(base_url('/pages/siswa/index.php'));
+        }
+    } elseif (!$is_admin) {
+        $kelas = $allowed_rombels[0];
+    }
+
     $sql = "SELECT s.*, r.nama_kelas FROM siswa s LEFT JOIN rombel r ON s.rombel_id=r.id WHERE s.status='aktif'";
     $params = [];
     $types = '';
@@ -42,8 +79,9 @@ if ($id) {
     } else {
         $result = $conn->query($sql);
     }
-    $siswa_list = [];
-    while ($row = $result->fetch_assoc()) $siswa_list[] = $row;
+    while ($row = $result->fetch_assoc()) {
+        $siswa_list[] = $row;
+    }
 }
 
 require_once __DIR__ . '/../../includes/header.php';
