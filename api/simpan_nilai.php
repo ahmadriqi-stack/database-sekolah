@@ -161,7 +161,7 @@ try {
     $upd_stmt->close();
 
     // ── Capaian Pembelajaran per siswa × mapel ──
-    if ($can_edit_rapor && !empty($capaian_data) && is_array($capaian_data)) {
+    if (!empty($capaian_data) && is_array($capaian_data)) {
         $cp_cols = function_exists('capaian_existing_columns') ? capaian_existing_columns($conn) : [];
         $has_siswa_col = in_array('siswa_id', $cp_cols, true);
         $cp_per_siswa = $has_siswa_col
