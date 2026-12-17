@@ -38,9 +38,11 @@ function clean_rapor_text($text) {
 }
 
 // Helper format nama kapital namun gelar setelah koma tetap terjaga (misal: BUDI SANTOSO, S.Pd., Gr)
+// Hapus newline/whitespace ganda agar nama tetap 1 baris
 function format_nama_gelar($nama_lengkap) {
     $nama_lengkap = trim((string)$nama_lengkap);
     if ($nama_lengkap === '' || $nama_lengkap === '-') return '-';
+    $nama_lengkap = preg_replace('/\s+/', ' ', $nama_lengkap);
     $parts = explode(',', $nama_lengkap, 2);
     $nama_utama = strtoupper(trim($parts[0]));
     return isset($parts[1]) ? $nama_utama . ', ' . trim($parts[1]) : $nama_utama;
